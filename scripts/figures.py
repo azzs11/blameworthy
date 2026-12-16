@@ -151,7 +151,12 @@ fig.savefig(out / "coverage.png")
 plt.close(fig)
 
 # 4. remove-and-retrain on MNIST (if results exist)
-rr = sorted(p for p in root.glob("p3_retrain_mnist_*.json") if "_flip" not in p.name)
+# LR: prefer the fresh flip draw (its self-influence damping was picked on draw 7)
+rr = [
+    p.with_name(p.stem + "_flip11.json") if p.with_name(p.stem + "_flip11.json").exists() else p
+    for p in sorted(root.glob("p3_retrain_mnist_*.json"))
+    if "_flip" not in p.name
+]
 if rr:
     rows = [json.loads(p.read_text()) for p in rr]
     keys = [
