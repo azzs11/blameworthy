@@ -131,8 +131,10 @@ narrower. The noise is local; current methods can't see where.
 - Nothing here says anything about large models. The whole point is the regime
   where retraining is cheap.
 - Instability of LOO truth in deep nets is already known (Søgaard et al. 2021;
-  Nguyen et al. 2023). What's added here is the convex/non-convex split, the
-  retrain count, the group-vs-single comparison, and the coverage check.
+  Nguyen et al. 2023), and averaging truth over retrains, for single and group
+  removals, is standard practice (Bae et al. 2024, "expected LOO"). What's
+  added here is the convex/non-convex split, a measured retrain count, the
+  reliability of single vs group truth side by side, and the coverage check.
 
 ## Reproduce
 
@@ -172,4 +174,4 @@ Built on influence functions (Koh & Liang, 2017), TracIn (Pruthi et al.,
 2020), TRAK (Park et al., 2023), datamodels and LDS (Ilyas et al., 2022), and
 dattri (Deng et al., 2024) and its released ground truth. Related work on noisy
 LOO truth: Søgaard et al. (2021), Basu et al. (2021), Bae et al. (2022),
-Nguyen et al. (2023). None of those are mine.
+Nguyen et al. (2023), Bae et al. (2024). None of those are mine.
