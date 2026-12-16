@@ -56,6 +56,7 @@ run scripts/p2_truth_reliability.py mnist_lr mnist_mlp
 run scripts/p2_lds_reliability.py mnist_mlp 3
 run scripts/p1_tune.py mnist_mlp           # ~45 min
 run scripts/p1_table.py mnist_mlp          # ~1 h (TRAK-10)
+run scripts/p1_strata.py mnist_mlp
 run scripts/p3_mislabel_mlp.py 10 uniform
 run scripts/p3_mislabel_mlp.py 10 pairflip
 run scripts/p3_retrain_mnist.py mnist_mlp uniform   # ~10 min each

@@ -93,6 +93,10 @@ Against single-run LOO everything is at chance (top-10 chance is 0.02), which
 is what result 2 predicts: there is nothing stable there to match. Against the
 group truth, which is reliable (noise ceiling 0.77), the best method reaches
 0.10. The MLP failure is the methods', not only the truth's.
+The MLP has no hard stratum either. TracIn's LDS dips on the most confidently
+classified fifth of test points (−0.06 vs the least confident fifth), but
+that is where the group truth itself is least reliable (0.49 vs 0.69);
+controlling for it, the dip is −0.03 and not significant.
 
 When IF and TRAK-50 disagree about a test point's top 10 (about 4 of the 10
 examples), the truth sides with IF: its disputed picks sit at the 96th

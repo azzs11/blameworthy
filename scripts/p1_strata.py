@@ -1,4 +1,4 @@
-"""P1: stratified faithfulness map (mnist_lr) -- where do methods diverge from truth?
+"""P1: stratified faithfulness map -- where do methods diverge from truth?
 
 Per test point j: faithfulness = Spearman(method scores, exact LOO truth) over
 the 5000 training examples. Covariates of j: margin of the truth-protocol full
@@ -10,10 +10,17 @@ Report faithfulness by margin quintile, and an OLS of faithfulness on margin
 quintile with class fixed effects, with and without the truth-reliability
 control, so "method fails on hard examples" is separated from "truth is noisy
 on hard examples" and from class mix. CIs: bootstrap over test points.
+
+mnist_mlp: single-run LOO is noise there (P2), so faithfulness is per-test-point
+LDS against dattri's group truth, and the reliability control is the per-test
+run-vs-run reliability of the group truth (data/lds_runs/mnist_mlp.pt).
+
+Usage: uv run python scripts/p1_strata.py [SETTING]
 """
 
 import itertools
 import json
+import sys
 
 import numpy as np
 import torch
@@ -24,20 +31,26 @@ from blameworthy.train import train
 from blameworthy.truth import effects
 
 torch.set_num_threads(4)
+SETTING = sys.argv[1] if len(sys.argv) > 1 else "mnist_lr"
 root = data_root()
 d = load_mnist()
-gt = load_ground_truth("mnist_lr")
-base0 = torch.load(root / "loo" / "mnist_lr_seed0.pt")
-truth = (gt.loo_targets - base0["base"]).numpy()
+gt = load_ground_truth(SETTING)
 
 METHODS = {
-    "if_exact-1": "mnist_lr_if_exact-1_regularization=0.0178.pt",
-    "trak-10": "mnist_lr_trak-10_regularization=0.003.pt",
-    "trak-50": "mnist_lr_trak-50_regularization=0.003.pt",
-}
+    "mnist_lr": {
+        "if_exact-1": "mnist_lr_if_exact-1_regularization=0.0178.pt",
+        "trak-10": "mnist_lr_trak-10_regularization=0.003.pt",
+        "trak-50": "mnist_lr_trak-50_regularization=0.003.pt",
+    },
+    "mnist_mlp": {
+        "tracin-1": "mnist_mlp_tracin-1_normalized=True.pt",
+        "trak-10": "mnist_mlp_trak-10_regularization=0.001.pt",
+    },
+}[SETTING]
 
 # covariates
-m = train("mnist_lr", d.x_train, d.y_train, seed=0)
+m = train(SETTING, d.x_train, d.y_train, seed=0)
+m.eval()
 with torch.no_grad():
     logits = m(d.x_test)
 true = logits.gather(1, d.y_test[:, None]).squeeze(1)
@@ -47,8 +60,22 @@ margin = (true - other.max(1).values).numpy()
 wrong = (margin < 0).astype(float)
 cls = d.y_test.numpy()
 
-runs = [effects(torch.load(p)).numpy() for p in sorted((root / "loo").glob("mnist_lr_seed*.pt"))]
-rel = np.nanmean([grade.spearman(a, b) for a, b in itertools.combinations(runs, 2)], axis=0)
+if SETTING == "mnist_lr":
+    base0 = torch.load(root / "loo" / "mnist_lr_seed0.pt")
+    truth = (gt.loo_targets - base0["base"]).numpy()
+    runs = [
+        effects(torch.load(p)).numpy() for p in sorted((root / "loo").glob("mnist_lr_seed*.pt"))
+    ]
+    rel = np.nanmean([grade.spearman(a, b) for a, b in itertools.combinations(runs, 2)], axis=0)
+else:
+    lds_runs = torch.load(root / "lds_runs" / f"{SETTING}.pt")
+    rel = np.nanmean(
+        [
+            grade.spearman(-lds_runs[a].numpy(), -lds_runs[b].numpy())
+            for a, b in itertools.combinations(sorted(lds_runs), 2)
+        ],
+        axis=0,
+    )
 
 q = np.searchsorted(np.quantile(margin, [0.2, 0.4, 0.6, 0.8]), margin)  # quintile 0..4
 
@@ -83,14 +110,19 @@ report = {
 print("truth reliability by margin quintile (low->high):", report["truth_reliability_by_quintile"])
 for name, f in METHODS.items():
     s = torch.load(root / "scores" / f)["scores"].numpy()
-    faith = grade.spearman(s, truth)
-    top = grade.topk_overlap(s, truth)
+    if SETTING == "mnist_lr":
+        faith = grade.spearman(s, truth)
+        top = grade.topk_overlap(s, truth)
+    else:
+        faith = grade.lds_per_test(s, gt.lds_targets, gt.lds_subsets)
     out = {
+        "faithfulness": "loo_spearman" if SETTING == "mnist_lr" else "lds",
         "spearman_by_quintile": [grade.bootstrap_ci(faith[q == k]) for k in range(5)],
-        "top10_by_quintile": [round(float(top[q == k].mean()), 3) for k in range(5)],
         "spearman_misclassified": grade.bootstrap_ci(faith[wrong == 1]),
         "spearman_correct": grade.bootstrap_ci(faith[wrong == 0]),
     }
+    if SETTING == "mnist_lr":
+        out["top10_by_quintile"] = [round(float(top[q == k].mean()), 3) for k in range(5)]
     for with_rel in (False, True):
         x = design(with_rel)
         b = ols(faith, x)
@@ -110,4 +142,4 @@ for name, f in METHODS.items():
         f"  rel coef {out['ols_with_truth_reliability']['truth_reliability_coef']}",
         flush=True,
     )
-(root / "p1_strata_mnist_lr.json").write_text(json.dumps(report, indent=1))
+(root / f"p1_strata_{SETTING}.json").write_text(json.dumps(report, indent=1))

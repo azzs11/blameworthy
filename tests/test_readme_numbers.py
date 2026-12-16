@@ -154,6 +154,13 @@ CLAIMS = [
         "it finds flips at {} precision (chance 0.10)",
         [(get("p4_cli_check", "noisy_validation_prec_at_500", "val_harm_noisy"), ".2f")],
     ),
+    (
+        "group truth itself is least reliable ({} vs {})",
+        [
+            (get("p1_strata_mnist_mlp", "truth_reliability_by_quintile", 4), ".2f"),
+            (get("p1_strata_mnist_mlp", "truth_reliability_by_quintile", 0), ".2f"),
+        ],
+    ),
 ]
 
 
