@@ -116,6 +116,15 @@ narrower. The noise is local; current methods can't see where.
 
 <img src="figures/coverage.png" alt="coverage of naive vs conformal intervals" width="420">
 
+Moving to where truth is reliable fixes that. For the test loss after
+retraining on one of dattri's half-data subsets, predicted from summed
+attribution scores, split-conformal intervals (fitted, calibrated and checked
+on disjoint subsets and independent retrains) cover 81/91/95% at nominal
+80/90/95. On logistic regression the influence function makes the 90%
+intervals 25% narrower than a no-attribution baseline at the same coverage.
+On the MLP, TracIn makes them no narrower: whatever it knows about group
+effects, the baseline already knew.
+
 **7. Mislabel detection, as a tool.**
 
 - Ranking: plain training loss beats self-influence on MNIST-LR (precision@k

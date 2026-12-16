@@ -161,6 +161,20 @@ CLAIMS = [
             (get("p1_strata_mnist_mlp", "truth_reliability_by_quintile", 0), ".2f"),
         ],
     ),
+    (
+        "intervals {}% narrower than a no-attribution baseline",
+        [(100 * get("p2_group_coverage", "mnist_lr", "width_reduction_at_90"), ".0f")],
+    ),
+    (
+        "cover {}/{}/{}% at nominal\n80/90/95",
+        [
+            (
+                100 * get("p2_group_coverage", "mnist_lr", "if_exact-1", lv)["coverage_fresh_runs"],
+                ".0f",
+            )
+            for lv in ("0.80", "0.90", "0.95")
+        ],
+    ),
 ]
 
 

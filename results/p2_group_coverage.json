@@ -1,0 +1,66 @@
+{
+ "mnist_lr": {
+  "method": "if_exact-1",
+  "if_exact-1": {
+   "0.80": {
+    "coverage_fresh_runs": 0.8113,
+    "halfwidth_over_truth_spread": 1.025
+   },
+   "0.90": {
+    "coverage_fresh_runs": 0.9064,
+    "halfwidth_over_truth_spread": 1.441
+   },
+   "0.95": {
+    "coverage_fresh_runs": 0.9511,
+    "halfwidth_over_truth_spread": 1.886
+   }
+  },
+  "no_attribution": {
+   "0.80": {
+    "coverage_fresh_runs": 0.808,
+    "halfwidth_over_truth_spread": 1.418
+   },
+   "0.90": {
+    "coverage_fresh_runs": 0.8914,
+    "halfwidth_over_truth_spread": 1.928
+   },
+   "0.95": {
+    "coverage_fresh_runs": 0.9432,
+    "halfwidth_over_truth_spread": 2.639
+   }
+  },
+  "width_reduction_at_90": 0.253
+ },
+ "mnist_mlp": {
+  "method": "tracin-1",
+  "tracin-1": {
+   "0.80": {
+    "coverage_fresh_runs": 0.8219,
+    "halfwidth_over_truth_spread": 1.058
+   },
+   "0.90": {
+    "coverage_fresh_runs": 0.902,
+    "halfwidth_over_truth_spread": 1.752
+   },
+   "0.95": {
+    "coverage_fresh_runs": 0.9524,
+    "halfwidth_over_truth_spread": 3.736
+   }
+  },
+  "no_attribution": {
+   "0.80": {
+    "coverage_fresh_runs": 0.8031,
+    "halfwidth_over_truth_spread": 0.844
+   },
+   "0.90": {
+    "coverage_fresh_runs": 0.8998,
+    "halfwidth_over_truth_spread": 1.604
+   },
+   "0.95": {
+    "coverage_fresh_runs": 0.9535,
+    "halfwidth_over_truth_spread": 3.811
+   }
+  },
+  "width_reduction_at_90": -0.092
+ }
+}
