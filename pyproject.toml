@@ -1,0 +1,31 @@
+[project]
+name = "blameworthy"
+version = "0.1.0"
+description = "Training-data attribution, graded against exact leave-one-out truth."
+authors = [
+    { name = "azzs11", email = "akchhya.dev@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "dattri==0.3.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "pydantic-settings>=2.16.4",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "seaborn>=0.13.2",
+    "torch>=2.5",
+    "torchvision>=0.29.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.177.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
