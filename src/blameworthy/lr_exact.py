@@ -70,3 +70,19 @@ def influence(
     gt = grads(model, x_test, y_test)  # (m, P)
     hinv_gt = torch.linalg.solve(h, gt.T)  # (P, m)
     return (grads(model, x_train, y_train) @ hinv_gt / n).float()
+
+
+def self_influence(
+    model: nn.Module, x: torch.Tensor, y: torch.Tensor, damping: float = 1e-3
+) -> torch.Tensor:
+    """(n,) self-influence g_iᵀ (H + λI)⁻¹ g_i / n over the training set itself.
+
+    Large values = examples the model bends most to fit; the classic
+    mislabel-detection score (Koh & Liang 2017, §5.4).
+    """
+    n = x.shape[0]
+    h = hessian(model, x)
+    h.diagonal().add_(damping)
+    g = grads(model, x, y)
+    hinv_g = torch.linalg.solve(h, g.T).T  # (n, P)
+    return ((g * hinv_g).sum(1) / n).float()

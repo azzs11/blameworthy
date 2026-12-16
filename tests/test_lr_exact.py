@@ -52,3 +52,11 @@ def test_influence_matches_dense_formula():
     ref = lr_exact.grads(model, x, y) @ torch.linalg.solve(h, lr_exact.grads(model, xt, yt).T)
     ours = lr_exact.influence(model, x, y, xt, yt, damping=lam)
     assert torch.allclose(ours.double(), (ref / len(x)), rtol=1e-4, atol=1e-8)
+
+
+def test_self_influence_is_diagonal_of_influence():
+    model, x, y, *_ = _setup(n=30)
+    full = lr_exact.influence(model, x, y, x, y, damping=1e-2)
+    si = lr_exact.self_influence(model, x, y, damping=1e-2)
+    assert torch.allclose(si, full.diagonal(), rtol=1e-4, atol=1e-8)
+    assert torch.all(si >= 0)  # PSD Hessian + damping
