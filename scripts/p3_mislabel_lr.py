@@ -27,6 +27,7 @@ from sklearn.metrics import roc_auc_score
 
 from blameworthy import lr_exact
 from blameworthy.benchmark import data_root, load_mnist
+from blameworthy.detect import inject_flips
 from blameworthy.train import per_example_loss, train
 
 torch.set_num_threads(4)
@@ -37,11 +38,7 @@ DAMPINGS = (1e-3, 0.0178, 0.1, 1.0)
 
 d = load_mnist()
 n = len(d.y_train)
-g = torch.Generator().manual_seed(FLIP_SEED)
-flip_idx = torch.randperm(n, generator=g)[: int(FLIP_FRAC * n)]
-y_noisy = d.y_train.clone()
-shift = torch.randint(1, 10, (len(flip_idx),), generator=g)
-y_noisy[flip_idx] = (y_noisy[flip_idx] + (shift if MODE == "uniform" else 1)) % 10
+y_noisy, flip_idx = inject_flips(d.y_train, FLIP_FRAC, FLIP_SEED, MODE)
 is_flip = np.zeros(n, bool)
 is_flip[flip_idx.numpy()] = True
 k_flag = int(is_flip.sum())

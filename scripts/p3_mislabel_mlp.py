@@ -19,9 +19,9 @@ import numpy as np
 import torch
 from scipy.stats import rankdata
 from sklearn.metrics import roc_auc_score
-from torch.func import functional_call, grad, vmap
 
 from blameworthy.benchmark import data_root, load_mnist
+from blameworthy.detect import grad_norm_sq, inject_flips
 from blameworthy.train import per_example_loss, train
 
 torch.set_num_threads(4)
@@ -29,29 +29,10 @@ R = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 MODE = sys.argv[2] if len(sys.argv) > 2 else "uniform"
 d = load_mnist()
 n = len(d.y_train)
-g = torch.Generator().manual_seed(7)
-flip_idx = torch.randperm(n, generator=g)[: n // 10]
-shift = torch.randint(1, 10, (len(flip_idx),), generator=g)
-y_noisy = d.y_train.clone()
-y_noisy[flip_idx] = (y_noisy[flip_idx] + (shift if MODE == "uniform" else 1)) % 10
+y_noisy, flip_idx = inject_flips(d.y_train, 0.10, 7, MODE)
 is_flip = np.zeros(n, bool)
 is_flip[flip_idx.numpy()] = True
 k_flag = int(is_flip.sum())
-
-
-def grad_norm_sq(model, x, y, bs=500):
-    params = {k: v.detach() for k, v in model.named_parameters()}
-
-    def loss(p, xi, yi):
-        out = functional_call(model, p, (xi.unsqueeze(0),))
-        return torch.nn.functional.cross_entropy(out, yi.unsqueeze(0))
-
-    per = vmap(grad(loss), in_dims=(None, 0, 0))
-    out = []
-    for s in range(0, len(y), bs):
-        gs = per(params, x[s : s + bs], y[s : s + bs])
-        out.append(sum((v.reshape(v.shape[0], -1) ** 2).sum(1) for v in gs.values()))
-    return torch.cat(out).numpy()
 
 
 scores = {"self_influence": [], "train_loss": []}
