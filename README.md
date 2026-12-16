@@ -65,6 +65,19 @@ per-example truth noise are controlled, so there is no hard stratum to fix.
 
 ![methods vs LDS and exact LOO](figures/methods_vs_truth.png)
 
+On the MLP (hyperparameters picked by LDS, since its single-run LOO is noise):
+
+| method | LDS | LOO Spearman | top-10 overlap | CPU s |
+|---|---|---|---|---|
+| TracIn | 0.10 | 0.01 | 0.03 | 587 |
+| TRAK-10 | 0.10 | −0.00 | 0.03 | 3278 |
+| TRAK-1 | 0.04 | 0.01 | 0.03 | 320 |
+
+Against single-run LOO everything is at chance (top-10 chance is 0.02), which
+is what result 2 predicts: there is nothing stable there to match. Against the
+group truth, which is reliable (noise ceiling 0.77), the best method reaches
+0.10. The MLP failure is the methods', not only the truth's.
+
 When IF and TRAK-50 disagree about a test point's top 10 (about 4 of the 10
 examples), the truth sides with IF: its disputed picks sit at the 96th
 percentile of the 10-run averaged LOO effect, TRAK's at the 79th. Averaging the
