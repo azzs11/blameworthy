@@ -35,7 +35,7 @@ class MnistSlice:
     y_test: torch.Tensor  # (500,)
 
 
-def load_mnist(root: Path | None = None) -> MnistSlice:
+def load_mnist(root: Path | None = None, n_test: int = N_TEST) -> MnistSlice:
     from torchvision import datasets
 
     root = (root or data_root()) / "mnist"
@@ -48,7 +48,7 @@ def load_mnist(root: Path | None = None) -> MnistSlice:
         return x.contiguous(), y
 
     x_tr, y_tr = prep(tr, N_TRAIN)
-    x_te, y_te = prep(te, N_TEST)
+    x_te, y_te = prep(te, n_test)
     return MnistSlice(x_tr, y_tr, x_te, y_te)
 
 
