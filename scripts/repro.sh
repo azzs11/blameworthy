@@ -22,6 +22,7 @@ run scripts/p1_tune.py mnist_lr            # ~45 min (TRAK-10 grid)
 run scripts/p1_table.py mnist_lr           # ~20 min (TRAK-50)
 run scripts/p1_strata.py
 run scripts/p1_disagreement.py
+run scripts/p1_ci_2way.py                 # ~10 min
 
 # P2: truth reliability, LDS-target reliability, coverage (LR)
 run scripts/p2_lds_reliability.py mnist_lr 3
@@ -37,6 +38,9 @@ run scripts/p3_retrain_mnist.py mnist_lr pairflip 11
 run scripts/p3_adult.py                    # ~15 min
 run scripts/p3_adult.py confirm            # fresh flip seeds for the picked score
 run scripts/p3_operating_point.py
+# exact truth under 10% label flips (4 sweeps, ~9 min each in parallel)
+for so in "0" "1" "0 1" "1 1"; do run scripts/p0_seed_noise.py mnist_lr $so --flip 11 & done; wait
+run scripts/p3_noisy_truth.py
 
 if [[ "${1:-}" == "quick" ]]; then
   run scripts/p2_truth_reliability.py mnist_lr

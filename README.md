@@ -132,6 +132,25 @@ narrower. The noise is local; current methods can't see where.
   threshold transfers across noise draws (calibration precision 0.73, held-out
   0.71).
 
+**8. Attribution when the labels are wrong.** Exact LOO truth regenerated on
+MNIST-LR with 10% of training labels flipped (4 runs, averaged; test labels
+clean), against the same 4 run configurations on clean labels:
+
+| | exact IF | TRAK-1 |
+|---|---|---|
+| Spearman vs truth, clean labels | 0.57 | 0.30 |
+| Spearman vs truth, noisy labels | 0.61 | 0.30 |
+| … on the flipped examples only | 0.84 | 0.43 |
+| … on clean examples, same count | 0.55 | 0.28 |
+| truly most-harmful 10 per test point, recovered | 0.76 | 0.47 |
+
+Label noise does not make attribution less faithful; the mislabeled examples
+are where it is most faithful. Flips are 11% of training rows but 48% of each
+test point's ten truly most harmful examples, and their effects are large
+enough to rank. The methods over-flag them a little (53–56% of their own
+bottom ten). The worry that attribution breaks exactly when you need it for
+data cleaning doesn't hold here.
+
 ## What exact truth costs
 
 Measured retrain time on this laptop (4 CPU threads, other work running),
@@ -162,6 +181,9 @@ them.
 - dattri 0.3.0's explicit influence function sums per-batch inverse Hessians;
   reported upstream as [TRAIS-Lab/dattri#264](https://github.com/TRAIS-Lab/dattri/issues/264).
   `if_exact` here is the closed-form version for logistic regression.
+- Intervals in the tables resample test points. Resampling training rows as
+  well widens them 1.3–2× (exact IF LOO Spearman: [0.533, 0.553] instead of
+  [0.534, 0.551]); no comparison in this README changes.
 - Nothing here says anything about large models. The whole point is the regime
   where retraining is cheap.
 - Instability of LOO truth in deep nets is already known (Søgaard et al. 2021;

@@ -113,6 +113,36 @@ CLAIMS = [
             for k in ("self_influence_1run", "self_influence_avg10", "oracle")
         ],
     ),
+    (
+        "| Spearman vs truth, noisy labels | {} | {} |",
+        [
+            (get("p3_noisy_truth", "noisy/if_exact", "all", 0), ".2f"),
+            (get("p3_noisy_truth", "noisy/trak", "all", 0), ".2f"),
+        ],
+    ),
+    (
+        "| … on the flipped examples only | {} | {} |",
+        [
+            (get("p3_noisy_truth", "noisy/if_exact", "flipped_rows", 0), ".2f"),
+            (get("p3_noisy_truth", "noisy/trak", "flipped_rows", 0), ".2f"),
+        ],
+    ),
+    (
+        "| truly most-harmful 10 per test point, recovered | {} | {} |",
+        [
+            (get("p3_noisy_truth", "noisy/if_exact", "harmful_bottom10_overlap"), ".2f"),
+            (get("p3_noisy_truth", "noisy/trak", "harmful_bottom10_overlap"), ".2f"),
+        ],
+    ),
+    (
+        "(exact IF LOO Spearman: [{}, {}] instead of\n  [{}, {}])",
+        [
+            (get("p1_ci_2way", "if_exact-1", "spearman", "two_way", 1, 0), ".3f"),
+            (get("p1_ci_2way", "if_exact-1", "spearman", "two_way", 1, 1), ".3f"),
+            (get("p1_ci_2way", "if_exact-1", "spearman", "one_way", 1, 0), ".3f"),
+            (get("p1_ci_2way", "if_exact-1", "spearman", "one_way", 1, 1), ".3f"),
+        ],
+    ),
 ]
 
 

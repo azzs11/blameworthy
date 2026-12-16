@@ -72,6 +72,29 @@ def bootstrap_ci(x: np.ndarray, n_boot: int = 2000, seed: int = 0) -> list:
     return [round(float(x.mean()), 4), [round(float(lo), 4), round(float(hi), 4)]]
 
 
+def bootstrap_ci_2way(
+    scores: np.ndarray,
+    truth: np.ndarray,
+    metric: str = "spearman",
+    n_boot: int = 200,
+    seed: int = 0,
+) -> list:
+    """Like bootstrap_ci for a per-test-point metric, but resampling training
+    rows (with replacement) as well as test columns, so the interval also
+    covers which training examples happened to be scored."""
+    fn = {"spearman": spearman, "pearson": pearson}[metric]
+    scores, truth = np.asarray(scores, float), np.asarray(truth, float)
+    point = float(np.nanmean(fn(scores, truth)))
+    rng = np.random.default_rng(seed)
+    n, m = scores.shape
+    boots = []
+    for _ in range(n_boot):
+        r, c = rng.integers(0, n, n), rng.integers(0, m, m)
+        boots.append(np.nanmean(fn(scores[np.ix_(r, c)], truth[np.ix_(r, c)])))
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return [round(point, 4), [round(float(lo), 4), round(float(hi), 4)]]
+
+
 def tune_held_split(n_test: int = 500, seed: int = 20261216):
     perm = np.random.default_rng(seed).permutation(n_test)
     h = n_test // 2
