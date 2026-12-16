@@ -7,6 +7,7 @@ any truth table means training example i.
 
 from __future__ import annotations
 
+import os
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,8 +24,17 @@ _MEAN, _STD = 0.1307, 0.3081
 
 
 def data_root() -> Path:
-    """Where downloaded artifacts live. Gitignored; regenerated on demand."""
-    return Path(__file__).resolve().parents[2] / "data"
+    """Where downloaded artifacts and results live.
+
+    $BLAMEWORTHY_DATA if set; else data/ in a source checkout (gitignored);
+    else ~/.cache/blameworthy for an installed package.
+    """
+    if env := os.environ.get("BLAMEWORTHY_DATA"):
+        return Path(env).expanduser()
+    repo = Path(__file__).resolve().parents[2]
+    if (repo / "pyproject.toml").exists():
+        return repo / "data"
+    return Path.home() / ".cache" / "blameworthy"
 
 
 @dataclass(frozen=True)
