@@ -101,10 +101,13 @@ narrower. The noise is local; current methods can't see where.
 - Ranking: plain training loss beats self-influence on MNIST-LR (precision@k
   0.85 vs 0.79) and on Adult (0.64 vs 0.54). Out-of-fold loss is no better.
 - Removal: on Adult with 10% injected flips, removing the top-ranked examples
-  by self-influence + validation harm is the only score that reliably helps
-  after retraining: **+0.55 pp** held-out accuracy over random removal (s.e.
-  0.13, significant in 4/5 seeds), matching an oracle that removes exactly the
-  flipped labels. Training loss: +0.27 pp.
+  by self-influence + validation harm helps most after retraining: **+0.55 pp**
+  held-out accuracy over random removal (s.e. 0.13, significant in 4/5 seeds).
+  Training loss: +0.27 pp. That score was picked after looking at those seeds,
+  so it was re-tested on five fresh ones: +0.60 pp (s.e. 0.09, 4/5), about
+  three quarters of what removing exactly the flipped labels gets (+0.78).
+  Out-of-fold loss + validation harm does as well (+0.63), so the
+  validation-harm term carries it; self-influence alone gets +0.19.
 - Stability: for the MLP, the top-500 flags of two training runs overlap at
   Jaccard 0.26. Rank-averaging 10 runs lifts precision from 0.51 to 0.67. For
   logistic regression (Jaccard 0.86) it adds 0.01. Train twice, compare flags,

@@ -35,6 +35,7 @@ run scripts/p3_retrain_mnist.py mnist_lr pairflip
 run scripts/p3_retrain_mnist.py mnist_lr uniform 11  # fresh flip draw (damping picked on 7)
 run scripts/p3_retrain_mnist.py mnist_lr pairflip 11
 run scripts/p3_adult.py                    # ~15 min
+run scripts/p3_adult.py confirm            # fresh flip seeds for the picked score
 run scripts/p3_operating_point.py
 
 if [[ "${1:-}" == "quick" ]]; then

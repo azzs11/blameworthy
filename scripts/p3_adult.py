@@ -27,6 +27,7 @@ Usage: uv run python scripts/p3_adult.py
 """
 
 import json
+import sys
 
 import numpy as np
 import torch
@@ -99,7 +100,10 @@ def paired_ci(a, b, n_boot=2000):
 report = {}
 
 # ---- Part A: injected flips, replicated over flip seeds
-FLIP_SEEDS = (7, 11, 13, 17, 19)
+# `confirm`: fresh flip seeds, Part A only. The headline score (si+val) was
+# picked after seeing seeds 7-19, so it is re-tested on seeds never looked at.
+CONFIRM = len(sys.argv) > 1 and sys.argv[1] == "confirm"
+FLIP_SEEDS = (23, 29, 31, 37, 41) if CONFIRM else (7, 11, 13, 17, 19)
 per_seed = []
 for fs in FLIP_SEEDS:
     g = np.random.default_rng(fs)
@@ -162,6 +166,9 @@ for name in sc:
     print(f"A {name:15s} {partA[name]}", flush=True)
 print("A refs", {k_: v for k_, v in partA.items() if k_.startswith("acc")}, flush=True)
 report["injected_10pct"] = partA
+if CONFIRM:
+    (data_root() / "p3_adult_confirm.json").write_text(json.dumps(report, indent=1))
+    sys.exit(0)
 
 # ---- Part B: natural noise
 m_clean, sc = scores_for(D.y_train)
