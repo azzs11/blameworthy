@@ -1,0 +1,126 @@
+"""The README quotes numbers; results/ holds the JSONs they came from.
+If a re-run moves a number, this fails until the README is updated."""
+
+import json
+from functools import reduce
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+README = (ROOT / "README.md").read_text()
+
+
+def get(file, *path):
+    d = json.loads((ROOT / "results" / f"{file}.json").read_text())
+    return reduce(lambda x, k: x[k], path, d)
+
+
+# (phrase in README with {} placeholders, [(value, format spec)])
+CLAIMS = [
+    (
+        "| init seed only (Spearman) | {} | {} |",
+        [
+            (get("p2_truth_reliability", "mnist_lr", "seed_only", "spearman", 0), ".2f"),
+            (get("p2_truth_reliability", "mnist_mlp", "seed_only", "spearman", 0), ".2f"),
+        ],
+    ),
+    (
+        "| data order only (Spearman) | {} | {} |",
+        [
+            (get("p2_truth_reliability", "mnist_lr", "order_only", "spearman", 0), ".2f"),
+            (get("p2_truth_reliability", "mnist_mlp", "order_only", "spearman", 0), ".2f"),
+        ],
+    ),
+    (
+        "| init and order (Pearson) | {} | {} |",
+        [
+            (get("p2_truth_reliability", "mnist_lr", "both", "pearson", 0), ".2f"),
+            (get("p2_truth_reliability", "mnist_mlp", "both", "pearson", 0), ".3f"),
+        ],
+    ),
+    (
+        "themselves at Spearman {} (LR) and {} (MLP)",
+        [
+            (get("p2_lds_reliability", "mnist_lr", "run_vs_run_spearman_across_subsets", 0), ".2f"),
+            (
+                get("p2_lds_reliability", "mnist_mlp", "run_vs_run_spearman_across_subsets", 0),
+                ".2f",
+            ),
+        ],
+    ),
+    (
+        "| influence function (exact) | {} | {} | {} | {} |",
+        [
+            (get("p1_table_mnist_lr", "methods", "if_exact-1", m, 0), ".2f")
+            for m in ("lds", "loo_pearson", "loo_spearman", "top10")
+        ],
+    ),
+    (
+        "| TRAK-50 | {} | {} | {} | {} |",
+        [
+            (get("p1_table_mnist_lr", "methods", "trak-50", m, 0), ".2f")
+            for m in ("lds", "loo_pearson", "loo_spearman", "top10")
+        ],
+    ),
+    (
+        "| TracIn | {} | {} | {} | {} |",
+        [
+            (get("p1_table_mnist_lr", "methods", "tracin-1", m, 0), ".2f")
+            for m in ("lds", "loo_pearson", "loo_spearman", "top10")
+        ],
+    ),
+    (
+        "| TRAK-10 | {} | -0.00 | {} |",
+        [
+            (get("p1_table_mnist_mlp", "methods", "trak-10", "lds", 0), ".2f"),
+            (get("p1_table_mnist_mlp", "methods", "trak-10", "top10", 0), ".2f"),
+        ],
+    ),
+    (
+        "(noise ceiling {}), the best method reaches",
+        [(get("p1_table_mnist_mlp", "lds_noise_ceiling"), ".2f")],
+    ),
+    (
+        "Split-conformal intervals, calibrated against\ntruth runs, cover {}%",
+        [(100 * get("p2_coverage", "levels", "0.90", "conformal_coverage_heldout"), ".0f")],
+    ),
+    (
+        "cover a fresh exact-LOO run\n**{}%**",
+        [(100 * get("p2_coverage", "levels", "0.90", "naive_coverage_heldout"), ".0f")],
+    ),
+    (
+        "so it was re-tested on five fresh ones: +{} pp (s.e. {}, 4/5)",
+        [
+            (100 * get("p3_adult_confirm", "injected_10pct", "si+val", "gain_vs_random", 0), ".2f"),
+            (100 * get("p3_adult_confirm", "injected_10pct", "si+val", "gain_vs_random", 1), ".2f"),
+        ],
+    ),
+    (
+        "picks sit at the {}th\npercentile of the 10-run averaged LOO effect, TRAK's at the {}th",
+        [
+            (100 * get("p1_disagreement", "top10_disputes_truth_percentile", "only_if", 0), ".0f"),
+            (
+                100 * get("p1_disagreement", "top10_disputes_truth_percentile", "only_trak50", 0),
+                ".0f",
+            ),
+        ],
+    ),
+    (
+        "(self-influence +{} → +{} pp over\n  random removal; the oracle gets +{})",
+        [
+            (100 * get("p3_retrain_mnist_mlp_uniform", k, "gain_vs_random", 0), ".1f")
+            for k in ("self_influence_1run", "self_influence_avg10", "oracle")
+        ],
+    ),
+]
+
+
+def _norm(s):
+    return " ".join(s.replace("\u2212", "-").split())
+
+
+@pytest.mark.parametrize("template,values", CLAIMS, ids=[c[0][:40] for c in CLAIMS])
+def test_readme_quotes_results(template, values):
+    phrase = template.format(*(format(v, spec) for v, spec in values))
+    assert _norm(phrase) in _norm(README), phrase

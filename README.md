@@ -179,8 +179,9 @@ scripts/repro.sh quick        # every LR and Adult number (~2 h)
 scripts/repro.sh              # everything, incl. MLP truth sweeps (~10 h)
 ```
 
-CPU only, 16 GB RAM, nothing to download by hand. Results land in `data/`,
-figures in `figures/`.
+CPU only, 16 GB RAM, nothing to download by hand. Working files land in
+`data/`; the result JSONs every README number comes from are committed in
+`results/`, and a test fails if the two drift apart. Figures in `figures/`.
 
 As a library: `pip install git+https://github.com/azzs11/blameworthy`. Data
 then goes to `~/.cache/blameworthy`, or wherever `BLAMEWORTHY_DATA` points.

@@ -1,0 +1,169 @@
+{
+ "mode": "pairflip",
+ "n_flipped": 500,
+ "runs": 10,
+ "scores": {
+  "self_influence@0.001": {
+   "single_run_auc": [
+    0.9627,
+    0.0084
+   ],
+   "single_run_prec_at_k": [
+    0.6708,
+    0.0454
+   ],
+   "topk_jaccard_between_runs": [
+    0.7691,
+    0.0465
+   ],
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.9627,
+     "prec_at_k": 0.6708
+    },
+    "3": {
+     "auc": 0.9656,
+     "prec_at_k": 0.6773
+    },
+    "5": {
+     "auc": 0.9658,
+     "prec_at_k": 0.68
+    },
+    "10": {
+     "auc": 0.9661,
+     "prec_at_k": 0.682
+    }
+   }
+  },
+  "self_influence@0.0178": {
+   "single_run_auc": [
+    0.9606,
+    0.0084
+   ],
+   "single_run_prec_at_k": [
+    0.6642,
+    0.0423
+   ],
+   "topk_jaccard_between_runs": [
+    0.7773,
+    0.0438
+   ],
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.9606,
+     "prec_at_k": 0.6642
+    },
+    "3": {
+     "auc": 0.9636,
+     "prec_at_k": 0.6733
+    },
+    "5": {
+     "auc": 0.9638,
+     "prec_at_k": 0.673
+    },
+    "10": {
+     "auc": 0.9642,
+     "prec_at_k": 0.67
+    }
+   }
+  },
+  "self_influence@0.1": {
+   "single_run_auc": [
+    0.9603,
+    0.0084
+   ],
+   "single_run_prec_at_k": [
+    0.6582,
+    0.0409
+   ],
+   "topk_jaccard_between_runs": [
+    0.7773,
+    0.0384
+   ],
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.9603,
+     "prec_at_k": 0.6582
+    },
+    "3": {
+     "auc": 0.9633,
+     "prec_at_k": 0.668
+    },
+    "5": {
+     "auc": 0.9635,
+     "prec_at_k": 0.669
+    },
+    "10": {
+     "auc": 0.9639,
+     "prec_at_k": 0.672
+    }
+   }
+  },
+  "self_influence@1": {
+   "single_run_auc": [
+    0.9642,
+    0.0077
+   ],
+   "single_run_prec_at_k": [
+    0.6692,
+    0.0402
+   ],
+   "topk_jaccard_between_runs": [
+    0.7819,
+    0.0384
+   ],
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.9642,
+     "prec_at_k": 0.6692
+    },
+    "3": {
+     "auc": 0.9671,
+     "prec_at_k": 0.6807
+    },
+    "5": {
+     "auc": 0.9674,
+     "prec_at_k": 0.681
+    },
+    "10": {
+     "auc": 0.9678,
+     "prec_at_k": 0.682
+    }
+   }
+  },
+  "train_loss": {
+   "single_run_auc": [
+    0.9691,
+    0.0073
+   ],
+   "single_run_prec_at_k": [
+    0.7114,
+    0.0488
+   ],
+   "topk_jaccard_between_runs": [
+    0.7748,
+    0.0451
+   ],
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.9691,
+     "prec_at_k": 0.7114
+    },
+    "3": {
+     "auc": 0.9716,
+     "prec_at_k": 0.722
+    },
+    "5": {
+     "auc": 0.9718,
+     "prec_at_k": 0.718
+    },
+    "10": {
+     "auc": 0.9722,
+     "prec_at_k": 0.712
+    }
+   }
+  }
+ },
+ "best_self_influence_damping": "self_influence@0.001",
+ "overlap_top_flags_si_vs_loss": 0.862
+}

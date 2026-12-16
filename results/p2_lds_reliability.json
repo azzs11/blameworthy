@@ -1,0 +1,38 @@
+{
+ "mnist_lr": {
+  "setting": "mnist_lr",
+  "n_runs": 3,
+  "run_vs_run_spearman_across_subsets": [
+   0.872,
+   [
+    0.8666,
+    0.8774
+   ]
+  ],
+  "ours_vs_dattri_release_spearman": [
+   0.7919,
+   [
+    0.7843,
+    0.799
+   ]
+  ]
+ },
+ "mnist_mlp": {
+  "setting": "mnist_mlp",
+  "n_runs": 3,
+  "run_vs_run_spearman_across_subsets": [
+   0.5977,
+   [
+    0.5865,
+    0.6093
+   ]
+  ],
+  "ours_vs_dattri_release_spearman": [
+   0.5574,
+   [
+    0.5461,
+    0.5696
+   ]
+  ]
+ }
+}

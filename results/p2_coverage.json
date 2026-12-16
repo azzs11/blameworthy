@@ -1,0 +1,61 @@
+{
+ "K": 20,
+ "slope": 1.1420329809188843,
+ "n_truth_runs": 10,
+ "levels": {
+  "0.80": {
+   "nominal": 0.8,
+   "naive_coverage_heldout": 0.0559,
+   "conformal_coverage_heldout": 0.8209,
+   "conformal_coverage_calib": 0.8,
+   "conformal_q": 306.24,
+   "naive_mean_halfwidth_over_truth_sd": 0.0157,
+   "conformal_mean_halfwidth_over_truth_sd": 3.7759
+  },
+  "0.90": {
+   "nominal": 0.9,
+   "naive_coverage_heldout": 0.07,
+   "conformal_coverage_heldout": 0.9066,
+   "conformal_coverage_calib": 0.9,
+   "conformal_q": 770.403,
+   "naive_mean_halfwidth_over_truth_sd": 0.0202,
+   "conformal_mean_halfwidth_over_truth_sd": 9.499
+  },
+  "0.95": {
+   "nominal": 0.95,
+   "naive_coverage_heldout": 0.0817,
+   "conformal_coverage_heldout": 0.9519,
+   "conformal_coverage_calib": 0.95,
+   "conformal_q": 1627.96,
+   "naive_mean_halfwidth_over_truth_sd": 0.0241,
+   "conformal_mean_halfwidth_over_truth_sd": 20.0726
+  }
+ },
+ "constant_width_baseline_90": {
+  "coverage_heldout": 0.9209,
+  "mean_halfwidth_over_truth_sd": 0.7339
+ },
+ "selected_scale_90": {
+  "family": "const",
+  "beta": 0.0,
+  "coverage_heldout": 0.9118,
+  "mean_halfwidth_over_truth_sd": 0.6495,
+  "candidate_widths_on_selection_split": {
+   "const:0.0": 0.007251,
+   "sd:0.25": 0.01875,
+   "sd:0.5": 0.02599,
+   "sd:1.0": 0.036157,
+   "sd:2.0": 0.049096,
+   "sd:4.0": 0.067559,
+   "mu:0.25": 0.034987,
+   "mu:0.5": 0.050908,
+   "mu:1.0": 0.073424,
+   "mu:2.0": 0.103013,
+   "mu:4.0": 0.145603
+  }
+ },
+ "oracle_scale_diagnostic_90": {
+  "coverage_heldout": 0.8862,
+  "mean_halfwidth_over_truth_sd": 0.461
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "precision_target": 0.7,
+ "calib_seeds": [
+  7,
+  11
+ ],
+ "eval_seeds": [
+  13,
+  17,
+  19
+ ],
+ "si+val": {
+  "max_f1": {
+   "flag_fraction": 0.09,
+   "calib_precision_recall_f1": [
+    0.657,
+    0.591,
+    0.622
+   ],
+   "eval_precision": [
+    0.653,
+    0.025
+   ],
+   "eval_recall": [
+    0.587,
+    0.023
+   ],
+   "eval_f1": 0.618
+  },
+  "precision>=0.7": {
+   "flag_fraction": 0.07,
+   "calib_precision_recall_f1": [
+    0.721,
+    0.505,
+    0.594
+   ],
+   "eval_precision": [
+    0.712,
+    0.016
+   ],
+   "eval_recall": [
+    0.499,
+    0.011
+   ],
+   "eval_f1": 0.587
+  }
+ },
+ "train_loss": {
+  "max_f1": {
+   "flag_fraction": 0.09,
+   "calib_precision_recall_f1": [
+    0.686,
+    0.617,
+    0.649
+   ],
+   "eval_precision": [
+    0.664,
+    0.018
+   ],
+   "eval_recall": [
+    0.598,
+    0.016
+   ],
+   "eval_f1": 0.629
+  },
+  "precision>=0.7": {
+   "flag_fraction": 0.08,
+   "calib_precision_recall_f1": [
+    0.725,
+    0.58,
+    0.644
+   ],
+   "eval_precision": [
+    0.708,
+    0.019
+   ],
+   "eval_recall": [
+    0.566,
+    0.016
+   ],
+   "eval_f1": 0.629
+  }
+ }
+}

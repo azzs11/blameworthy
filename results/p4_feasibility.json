@@ -1,0 +1,37 @@
+{
+ "mnist_lr": {
+  "params": 7850,
+  "retrain_s": 0.86,
+  "single_run_loo_h": 1.19,
+  "k_loo_spearman_R.8": 5.8,
+  "k_loo_pearson_R.8": 1.0,
+  "reliable_loo_pearson_h": 1.2,
+  "reliable_loo_spearman_h": 6.9,
+  "k_lds_R.8": 1.0,
+  "reliable_lds_h": 0.01
+ },
+ "mnist_mlp": {
+  "params": 109386,
+  "retrain_s": 2.98,
+  "single_run_loo_h": 4.13,
+  "k_loo_spearman_R.8": 13360.3,
+  "k_loo_pearson_R.8": 1947.6,
+  "reliable_loo_pearson_h": 8049.1,
+  "reliable_loo_spearman_h": 55215.8,
+  "k_lds_R.8": 2.7,
+  "reliable_lds_h": 0.06
+ },
+ "cifar2_resnet9": {
+  "params": 4825154,
+  "retrain_s": 1690.5,
+  "single_run_loo_h": 2347.9,
+  "measure_loo_reliability_h": 4695.8,
+  "measure_lds_reliability_h": 35.2,
+  "note": "timed on random CIFAR-shaped tensors; reliabilities not measured"
+ },
+ "cifar2_resnet9_mps": {
+  "retrain_s": 234.7,
+  "single_run_loo_h": 326.0,
+  "measure_lds_reliability_h": 4.9
+ }
+}

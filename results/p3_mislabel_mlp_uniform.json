@@ -1,0 +1,52 @@
+{
+ "mode": "uniform",
+ "runs": 10,
+ "scores": {
+  "self_influence": {
+   "single_run_auc": 0.8766,
+   "single_run_prec_at_k": 0.5074,
+   "topk_jaccard_between_runs": 0.262,
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.8766,
+     "prec_at_k": 0.5074
+    },
+    "3": {
+     "auc": 0.9261,
+     "prec_at_k": 0.608
+    },
+    "5": {
+     "auc": 0.9389,
+     "prec_at_k": 0.645
+    },
+    "10": {
+     "auc": 0.9483,
+     "prec_at_k": 0.668
+    }
+   }
+  },
+  "train_loss": {
+   "single_run_auc": 0.8754,
+   "single_run_prec_at_k": 0.5054,
+   "topk_jaccard_between_runs": 0.2832,
+   "rank_averaged_over_k_runs": {
+    "1": {
+     "auc": 0.8754,
+     "prec_at_k": 0.5054
+    },
+    "3": {
+     "auc": 0.9203,
+     "prec_at_k": 0.5913
+    },
+    "5": {
+     "auc": 0.9315,
+     "prec_at_k": 0.621
+    },
+    "10": {
+     "auc": 0.9397,
+     "prec_at_k": 0.634
+    }
+   }
+  }
+ }
+}

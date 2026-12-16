@@ -1,0 +1,138 @@
+{
+ "injected_10pct": {
+  "flip_seeds": [
+   23,
+   29,
+   31,
+   37,
+   41
+  ],
+  "note": "[mean over seeds, standard error]",
+  "acc_noisy_full": [
+   0.8448,
+   0.0009
+  ],
+  "acc_remove_true_flips": [
+   0.8521,
+   0.0003
+  ],
+  "acc_remove_random": [
+   0.8444,
+   0.0008
+  ],
+  "self_influence": {
+   "auc": [
+    0.8977,
+    0.0022
+   ],
+   "prec_at_k": [
+    0.542,
+    0.0038
+   ],
+   "acc_after_removal": [
+    0.8463,
+    0.0007
+   ],
+   "gain_vs_random": [
+    0.0019,
+    0.0015
+   ],
+   "seeds_with_significant_gain": 2
+  },
+  "train_loss": {
+   "auc": [
+    0.9286,
+    0.0013
+   ],
+   "prec_at_k": [
+    0.634,
+    0.0041
+   ],
+   "acc_after_removal": [
+    0.8475,
+    0.0005
+   ],
+   "gain_vs_random": [
+    0.0031,
+    0.0009
+   ],
+   "seeds_with_significant_gain": 3
+  },
+  "val_harm": {
+   "auc": [
+    0.8488,
+    0.0035
+   ],
+   "prec_at_k": [
+    0.592,
+    0.0043
+   ],
+   "acc_after_removal": [
+    0.8488,
+    0.0007
+   ],
+   "gain_vs_random": [
+    0.0044,
+    0.0006
+   ],
+   "seeds_with_significant_gain": 2
+  },
+  "si+val": {
+   "auc": [
+    0.902,
+    0.0022
+   ],
+   "prec_at_k": [
+    0.6196,
+    0.0048
+   ],
+   "acc_after_removal": [
+    0.8504,
+    0.0004
+   ],
+   "gain_vs_random": [
+    0.006,
+    0.0009
+   ],
+   "seeds_with_significant_gain": 4
+  },
+  "oof_loss": {
+   "auc": [
+    0.9281,
+    0.0011
+   ],
+   "prec_at_k": [
+    0.6396,
+    0.0055
+   ],
+   "acc_after_removal": [
+    0.8472,
+    0.0005
+   ],
+   "gain_vs_random": [
+    0.0028,
+    0.001
+   ],
+   "seeds_with_significant_gain": 2
+  },
+  "oof+val": {
+   "auc": [
+    0.9114,
+    0.0017
+   ],
+   "prec_at_k": [
+    0.626,
+    0.0066
+   ],
+   "acc_after_removal": [
+    0.8507,
+    0.0009
+   ],
+   "gain_vs_random": [
+    0.0063,
+    0.0015
+   ],
+   "seeds_with_significant_gain": 4
+  }
+ }
+}

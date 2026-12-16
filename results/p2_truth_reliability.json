@@ -1,0 +1,180 @@
+{
+ "mnist_lr": {
+  "n_runs": 10,
+  "seed_only": {
+   "pearson": [
+    0.9893,
+    [
+     0.9867,
+     0.9907
+    ]
+   ],
+   "spearman": [
+    0.9668,
+    [
+     0.9633,
+     0.9695
+    ]
+   ],
+   "n_pairs": 12
+  },
+  "order_only": {
+   "pearson": [
+    0.8655,
+    [
+     0.8588,
+     0.8719
+    ]
+   ],
+   "spearman": [
+    0.4163,
+    [
+     0.4111,
+     0.4213
+    ]
+   ],
+   "n_pairs": 9
+  },
+  "both": {
+   "pearson": [
+    0.8604,
+    [
+     0.8539,
+     0.8669
+    ]
+   ],
+   "spearman": [
+    0.4099,
+    [
+     0.4048,
+     0.4149
+    ]
+   ],
+   "n_pairs": 24
+  },
+  "reliability_pairs_used": "both",
+  "projection": {
+   "pearson": {
+    "single_run_r": 0.8604,
+    "k_for_R0.8": 0.6,
+    "k_for_R0.9": 1.5,
+    "R_at_k": {
+     "1": 0.86,
+     "3": 0.949,
+     "5": 0.969,
+     "10": 0.984,
+     "50": 0.997,
+     "100": 0.998
+    },
+    "split_half_k": 5,
+    "split_half_empirical": 0.9747,
+    "split_half_predicted": 0.9686
+   },
+   "spearman": {
+    "single_run_r": 0.4099,
+    "k_for_R0.8": 5.8,
+    "k_for_R0.9": 13.0,
+    "R_at_k": {
+     "1": 0.41,
+     "3": 0.676,
+     "5": 0.776,
+     "10": 0.874,
+     "50": 0.972,
+     "100": 0.986
+    },
+    "split_half_k": 5,
+    "split_half_empirical": 0.8078,
+    "split_half_predicted": 0.7764
+   }
+  }
+ },
+ "mnist_mlp": {
+  "n_runs": 6,
+  "seed_only": {
+   "pearson": [
+    -0.012,
+    [
+     -0.0225,
+     -0.0014
+    ]
+   ],
+   "spearman": [
+    -0.0219,
+    [
+     -0.035,
+     -0.0085
+    ]
+   ],
+   "n_pairs": 4
+  },
+  "order_only": {
+   "pearson": [
+    0.0041,
+    [
+     0.002,
+     0.0061
+    ]
+   ],
+   "spearman": [
+    0.0027,
+    [
+     0.0008,
+     0.0047
+    ]
+   ],
+   "n_pairs": 4
+  },
+  "both": {
+   "pearson": [
+    0.0017,
+    [
+     0.0001,
+     0.0033
+    ]
+   ],
+   "spearman": [
+    -0.0001,
+    [
+     -0.0016,
+     0.0015
+    ]
+   ],
+   "n_pairs": 7
+  },
+  "reliability_pairs_used": "both",
+  "projection": {
+   "pearson": {
+    "single_run_r": 0.002,
+    "k_for_R0.8": 1947.6,
+    "k_for_R0.9": 4382.2,
+    "R_at_k": {
+     "1": 0.002,
+     "3": 0.006,
+     "5": 0.01,
+     "10": 0.02,
+     "50": 0.093,
+     "100": 0.17
+    },
+    "split_half_k": 3,
+    "split_half_empirical": -0.0033,
+    "split_half_predicted": 0.0061
+   },
+   "spearman": {
+    "single_run_r": 0.0003,
+    "k_for_R0.8": 13360.3,
+    "k_for_R0.9": 30060.6,
+    "R_at_k": {
+     "1": 0.0,
+     "3": 0.001,
+     "5": 0.001,
+     "10": 0.003,
+     "50": 0.015,
+     "100": 0.029
+    },
+    "split_half_k": 3,
+    "split_half_empirical": -0.0095,
+    "split_half_predicted": 0.0009
+   }
+  }
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "runs": [
+  "seed0_order1",
+  "seed0_order2",
+  "seed0_order3",
+  "seed0_orderNone",
+  "seed1_order1",
+  "seed1_order2",
+  "seed1_orderNone",
+  "seed2_orderNone",
+  "seed3_orderNone",
+  "seed4_orderNone"
+ ],
+ "ours_vs_dattri_release": {
+  "pearson": [
+   1.0,
+   [
+    1.0,
+    1.0
+   ]
+  ],
+  "spearman": [
+   0.9999,
+   [
+    0.9999,
+    1.0
+   ]
+  ],
+  "top10": [
+   0.9994,
+   [
+    0.9986,
+    1.0
+   ]
+  ],
+  "n_pairs": 1
+ },
+ "seed_differs": {
+  "pearson": [
+   0.9893,
+   [
+    0.9869,
+    0.9907
+   ]
+  ],
+  "spearman": [
+   0.9668,
+   [
+    0.9634,
+    0.9694
+   ]
+  ],
+  "top10": [
+   0.8963,
+   [
+    0.8916,
+    0.9008
+   ]
+  ],
+  "n_pairs": 12
+ },
+ "order_differs": {
+  "pearson": [
+   0.8655,
+   [
+    0.8592,
+    0.8719
+   ]
+  ],
+  "spearman": [
+   0.4163,
+   [
+    0.4116,
+    0.4211
+   ]
+  ],
+  "top10": [
+   0.6554,
+   [
+    0.6445,
+    0.666
+   ]
+  ],
+  "n_pairs": 9
+ },
+ "both_differ": {
+  "pearson": [
+   0.8604,
+   [
+    0.8541,
+    0.8666
+   ]
+  ],
+  "spearman": [
+   0.4099,
+   [
+    0.4051,
+    0.4149
+   ]
+  ],
+  "top10": [
+   0.6429,
+   [
+    0.6308,
+    0.6544
+   ]
+  ],
+  "n_pairs": 24
+ }
+}
