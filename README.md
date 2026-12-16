@@ -129,6 +129,22 @@ narrower. The noise is local; current methods can't see where.
   threshold transfers across noise draws (calibration precision 0.73, held-out
   0.71).
 
+## What exact truth costs
+
+Measured retrain time on this laptop (4 CPU threads, other work running),
+times the retrain counts from result 2. "Reliable" means reliability 0.8.
+
+| | params | one retrain | single-run LOO | reliable LOO | reliable group truth (LDS) |
+|---|---|---|---|---|---|
+| MNIST logistic regression | 8k | 0.9 s | 1.2 h | 7 h (ranks) | under a minute |
+| MNIST MLP | 109k | 3 s | 4 h | 8,000 h (values), 55,000 h (ranks) | 4 min |
+| CIFAR-2 ResNet-9 | 4.8M | 28 min CPU, 4 min Apple GPU | 330 h on GPU | unknown, ≥ MLP | 5 h on GPU to measure |
+
+Single-example truth stops being a laptop object between the first two rows.
+Group truth stays cheap through the third. That's the practical argument for
+grading on group removals, and for checking their reliability before trusting
+them.
+
 ## What didn't work, or isn't claimed
 
 - An early result that LDS ranks methods differently from exact LOO was an

@@ -54,4 +54,5 @@ run scripts/p3_mislabel_mlp.py 10 uniform
 run scripts/p3_mislabel_mlp.py 10 pairflip
 run scripts/p3_retrain_mnist.py mnist_mlp uniform   # ~10 min each
 run scripts/p3_retrain_mnist.py mnist_mlp pairflip
+run scripts/p4_feasibility.py
 run scripts/figures.py
