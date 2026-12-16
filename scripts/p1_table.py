@@ -3,7 +3,8 @@
 Hyperparameters come from scripts/p1_tune.py (tuning half). For LR they are
 the ones chosen by exact-LOO Spearman; for the MLP, by LDS (its single-run LOO
 truth is ~noise, see P2). TRAK's regularisation, tuned on TRAK-10, is reused
-for TRAK-1 and TRAK-50. All numbers are on the held-out half of test points.
+for the other ensemble sizes (MLP: tuned on TRAK-1, no TRAK-50).
+All numbers are on the held-out half of test points.
 
 Usage: uv run python scripts/p1_table.py SETTING
 """
@@ -45,7 +46,8 @@ if "if_exact" in tuned:
 tracin_norm = str(tuned["tracin"][crit]["normalized"]) == "True"
 configs.append(("tracin", 1, "normalized", tracin_norm))
 trak_reg = float(tuned["trak"][crit]["regularization"])
-configs += [("trak", k, "regularization", trak_reg) for k in (1, 10, 50)]
+trak_sizes = (1, 10, 50) if SETTING == "mnist_lr" else (1, 10)  # TRAK-50 on the MLP: hours
+configs += [("trak", k, "regularization", trak_reg) for k in trak_sizes]
 
 
 def scores(method, k, knob, val):

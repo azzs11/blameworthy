@@ -43,7 +43,7 @@ SPACE = {
 }
 if SETTING == "mnist_mlp":
     del SPACE["if_exact"]  # closed form is LR-only
-    SPACE["trak"] = ("regularization", 10, [0.0, 1e-3, 1e-2, 0.1, 1.0])
+    SPACE["trak"] = ("regularization", 1, [0.0, 1e-3, 1e-2, 0.1, 1.0])  # TRAK-1: MLP is slow
 only = sys.argv[2:] or list(SPACE)
 
 
