@@ -175,6 +175,23 @@ CLAIMS = [
             for lv in ("0.80", "0.90", "0.95")
         ],
     ),
+    (
+        "agrees with itself run to run at Pearson {}",
+        [(get("p3_adult_mlp", "truth_reliability_run_vs_run", "pearson", 0), ".2f")],
+    ),
+    (
+        "(Jaccard {}): averaging 10\n  runs moves training-loss precision from {} to {}",
+        [
+            (
+                get(
+                    "p3_adult_mlp", "injected_10pct_flip43", "train_loss_topk_jaccard_between_runs"
+                ),
+                ".2f",
+            ),
+            (get("p3_adult_mlp", "injected_10pct_flip43", "train_loss_1run", "precision"), ".2f"),
+            (get("p3_adult_mlp", "injected_10pct_flip43", "train_loss_avg10", "precision"), ".2f"),
+        ],
+    ),
 ]
 
 

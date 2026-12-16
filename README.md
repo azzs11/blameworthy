@@ -43,6 +43,11 @@ For the convex model, init washes out and data order is what's left. For the
 MLP, two exact-LOO runs barely agree at all. Grading an MLP attribution method
 against single-run LOO is grading it against noise.
 
+It isn't an MNIST quirk. On Adult, the converged logistic regression's LOO
+truth is deterministic, while a small MLP on the same data (one hidden layer,
+SGD, same test accuracy) agrees with itself run to run at Pearson 0.09: about
+40 retrains per example for reliability 0.8.
+
 **2. How many retrains would fix it.** Treating a single run as a noisy
 measurement (Spearman–Brown, checked against split halves: predicted 0.78,
 measured 0.81), a rank-level truth with reliability 0.8 needs about **6
@@ -141,6 +146,10 @@ effects, the baseline already knew.
   Jaccard 0.26. Rank-averaging 10 runs lifts precision from 0.51 to 0.67. For
   logistic regression (Jaccard 0.86) it adds 0.01. Train twice, compare flags,
   and only aggregate if they disagree.
+  The Adult MLP is the case where they agree (Jaccard 0.77): averaging 10
+  runs moves training-loss precision from 0.64 to 0.65 and the retrain gain
+  not at all (+0.45 pp vs random; oracle +0.70). Gradient-norm
+  self-influence is again the weaker ranker (0.55).
 - Removal on MNIST (10% flips, remove the top 500, retrain 10 times, score on
   9,500 test images nothing else touches): for the MLP, averaging the detector
   over 10 runs nearly doubles the gain (self-influence +1.8 → +3.4 pp over

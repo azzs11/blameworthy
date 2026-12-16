@@ -39,6 +39,7 @@ run scripts/p3_adult.py                    # ~15 min
 run scripts/p3_adult.py confirm            # fresh flip seeds for the picked score
 run scripts/p3_operating_point.py
 run scripts/p4_cli_check.py
+run scripts/p3_adult_mlp.py                # ~10 min
 # exact truth under 10% label flips (4 sweeps, ~9 min each in parallel)
 for so in "0" "1" "0 1" "1 1"; do run scripts/p0_seed_noise.py mnist_lr $so --flip 11 & done; wait
 run scripts/p3_noisy_truth.py

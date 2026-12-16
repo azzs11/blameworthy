@@ -1,0 +1,72 @@
+{
+ "truth_reliability_run_vs_run": {
+  "pearson": [
+   0.0884,
+   [
+    0.0641,
+    0.1127
+   ]
+  ],
+  "spearman": [
+   0.0914,
+   [
+    0.0673,
+    0.1156
+   ]
+  ]
+ },
+ "injected_10pct_flip43": {
+  "oracle": {
+   "precision": 1.0,
+   "acc": 0.8504,
+   "gain_vs_random": [
+    0.007,
+    0.0016
+   ]
+  },
+  "train_loss_1run": {
+   "precision": 0.636,
+   "acc": 0.8479,
+   "gain_vs_random": [
+    0.0045,
+    0.001
+   ]
+  },
+  "train_loss_avg10": {
+   "precision": 0.648,
+   "acc": 0.848,
+   "gain_vs_random": [
+    0.0046,
+    0.0017
+   ]
+  },
+  "grad_norm_1run": {
+   "precision": 0.554,
+   "acc": 0.8439,
+   "gain_vs_random": [
+    0.0005,
+    0.0009
+   ]
+  },
+  "grad_norm_avg10": {
+   "precision": 0.584,
+   "acc": 0.8462,
+   "gain_vs_random": [
+    0.0027,
+    0.0014
+   ]
+  },
+  "oof_loss": {
+   "precision": 0.616,
+   "acc": 0.8489,
+   "gain_vs_random": [
+    0.0055,
+    0.0012
+   ]
+  },
+  "random": {
+   "acc": 0.8434
+  },
+  "train_loss_topk_jaccard_between_runs": 0.767
+ }
+}
