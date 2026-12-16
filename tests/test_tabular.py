@@ -46,3 +46,33 @@ def test_influence_matches_exact_loo_when_converged():
     eff = torch.stack(eff).detach()
     r = torch.corrcoef(torch.stack([inf[:40].flatten().double(), eff.flatten()]))[0, 1]
     assert r > 0.99
+
+
+def test_identical_rows_get_identical_influence():
+    x, y = _toy(n=200)
+    x[150], y[150] = x[3], y[3]  # duplicate row 3
+    m = fit_converged(x, y, l2=1e-2)
+    inf = lr_exact.influence(m, x, y, x[:10], y[:10], damping=1e-2)
+    assert torch.allclose(inf[150], inf[3])
+    si = lr_exact.self_influence(m, x, y, damping=1e-2)
+    assert torch.allclose(si[150], si[3])
+
+
+def test_group_removal_is_sum_of_influences_no_double_counting():
+    # first order: removing a small group ~ the sum of its members' influences
+    x, y = _toy(n=600)
+    l2 = 1e-2
+    m = fit_converged(x, y, l2=l2)
+    xt, yt = x[:30], y[:30]
+    base = torch.nn.functional.cross_entropy(m(xt), yt, reduction="none")
+    inf = lr_exact.influence(m, x, y, xt, yt, damping=l2).double()
+    group = torch.tensor([40, 41, 42])
+    keep = torch.ones(len(y), dtype=torch.bool)
+    keep[group] = False
+    mg = fit_converged(x[keep], y[keep], l2=l2, init=m)
+    exact = (torch.nn.functional.cross_entropy(mg(xt), yt, reduction="none") - base).detach()
+    pred = inf[group].sum(0)
+    r = torch.corrcoef(torch.stack([pred, exact]))[0, 1]
+    assert r > 0.98
+    # matches in size too, not just direction: no member counted twice or dropped
+    assert torch.linalg.norm(pred - exact) < 0.2 * torch.linalg.norm(exact)
