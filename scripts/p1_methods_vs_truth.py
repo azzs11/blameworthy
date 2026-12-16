@@ -72,7 +72,7 @@ def ci(x):
 base0 = torch.load(data_root() / "loo" / "mnist_lr_seed0.pt")
 sub = base0["train_idx"]
 single_full = (gt.loo_targets - base0["base"]).numpy()  # (5000, 500)
-runs = [effects(torch.load(p)).numpy() for p in sorted((data_root() / "loo").glob("*.pt"))]
+runs = [effects(torch.load(p)).numpy() for p in sorted((data_root() / "loo").glob("mnist_lr_*.pt"))]
 order_avg_sub = np.mean(runs, axis=0)  # (500, 500)
 single_sub = single_full[sub.numpy()]
 

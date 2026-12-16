@@ -58,6 +58,10 @@ def train(
     n = x.shape[0]
     model.train()
     for _ in range(n_epochs):
+        # A DataLoader draws one int64 from the global torch RNG each time an
+        # epoch's iterator is created (its worker base seed), even unshuffled.
+        # Irrelevant for LR; for the MLP it shifts every dropout mask after it.
+        torch.empty((), dtype=torch.int64).random_()
         for s in range(0, n, bs):
             opt.zero_grad()
             loss = crit(model(x[s : s + bs]), y[s : s + bs])

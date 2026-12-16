@@ -40,3 +40,16 @@ def test_matches_dattri_reference_loop():
     ours = train("mnist_lr", x, y, seed=7, epochs=3)
     for p, q in zip(ref.parameters(), ours.parameters(), strict=True):
         assert torch.allclose(p, q, atol=1e-6)
+
+
+def test_mlp_matches_dattri_reference_loop_including_dropout_rng():
+    """The MLP has dropout, so the DataLoader's per-epoch RNG draw must be mirrored."""
+    from dattri.benchmark.datasets.mnist import train_mnist_mlp
+    from torch.utils.data import DataLoader, TensorDataset
+
+    x, y = _toy(n=150)
+    bs = PROTOCOL["mnist_mlp"][0]
+    ref = train_mnist_mlp(DataLoader(TensorDataset(x, y), batch_size=bs), seed=5, epoch_num=2)
+    ours = train("mnist_mlp", x, y, seed=5, epochs=2)
+    for p, q in zip(ref.parameters(), ours.parameters(), strict=True):
+        assert torch.equal(p, q)

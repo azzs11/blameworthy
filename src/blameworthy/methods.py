@@ -62,6 +62,7 @@ def attribute(
     proj_dim: int = 2048,
     proj_seed: int = 0,
     regularization: float = 0.0,
+    normalized: bool = False,
 ) -> torch.Tensor:
     """Score matrix (n_train, n_test). ``checkpoints``: one for IF, k for TRAK-k / TracIn."""
     from dattri.algorithm import IFAttributorExplicit, TracInAttributor, TRAKAttributor
@@ -90,7 +91,7 @@ def attribute(
         att = TracInAttributor(
             task=task,
             weight_list=torch.ones(len(ckpts)) * 0.01,
-            normalized_grad=False,
+            normalized_grad=normalized,
         )
         s = att.attribute(tr, te)
     elif method == "trak":
