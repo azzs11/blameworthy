@@ -8,6 +8,7 @@ the 500 test points; 95% CIs bootstrap over test points.
 import itertools
 import json
 import re
+import sys
 
 import numpy as np
 import torch
@@ -17,17 +18,18 @@ from blameworthy.benchmark import data_root, load_ground_truth
 from blameworthy.truth import effects
 
 rng = np.random.default_rng(0)
+SETTING = sys.argv[1] if len(sys.argv) > 1 else "mnist_lr"
 root = data_root() / "loo"
 runs = {}
-for p in sorted(root.glob("mnist_lr_seed*.pt")):
-    m = re.match(r"mnist_lr_seed(\d+)(?:_order(\d+))?$", p.stem)
+for p in sorted(root.glob(f"{SETTING}_seed*.pt")):
+    m = re.match(rf"{SETTING}_seed(\d+)(?:_order(\d+))?$", p.stem)
     st = torch.load(p)
     if torch.isnan(st["loss"]).any():
         continue
     runs[(int(m[1]), None if m[2] is None else int(m[2]))] = effects(st).numpy()
 
-ref = torch.load(root / "mnist_lr_seed0.pt")
-gt = load_ground_truth("mnist_lr")
+ref = torch.load(root / f"{SETTING}_seed0.pt")
+gt = load_ground_truth(SETTING)
 dattri = (gt.loo_targets[ref["train_idx"]] - ref["base"]).numpy()
 
 
@@ -67,4 +69,4 @@ rep = {
 }
 rep |= {k: summarise(v) for k, v in groups.items() if v}
 print(json.dumps(rep, indent=1))
-(data_root() / "p0_seed_noise.json").write_text(json.dumps(rep, indent=1))
+(data_root() / f"p0_seed_noise_{SETTING}.json").write_text(json.dumps(rep, indent=1))

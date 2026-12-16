@@ -30,7 +30,7 @@ cache.mkdir(exist_ok=True)
 SPACE = {
     "if_exact": ("regularization", 1, [0.0178, 0.0316, 0.0562]),
     "tracin": ("normalized", 1, [False, True]),
-    "trak": ("regularization", 10, [0.0, 1e-2, 1.0, 1e2, 1e4]),
+    "trak": ("regularization", 10, [0.0, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 1.0, 1e2, 1e4]),
 }
 only = sys.argv[1:] or list(SPACE)
 
