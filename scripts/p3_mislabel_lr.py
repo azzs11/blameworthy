@@ -9,7 +9,11 @@ Reported: AUC and precision@|flips| per single run (mean, sd over runs); the
 same for a stability-aware score that averages per-run ranks over k runs;
 and how stable the top-|flips| flag set is between runs (Jaccard).
 
-Usage: uv run python scripts/p3_mislabel_lr.py [R]
+Noise modes: "uniform" (random other class) or "pairflip" (y -> y+1 mod 10,
+the structured noise used in the co-teaching literature). Self-influence is
+computed at several dampings, since the P1 value was tuned for LOO, not this.
+
+Usage: uv run python scripts/p3_mislabel_lr.py [R] [uniform|pairflip]
 """
 
 import itertools
@@ -27,7 +31,9 @@ from blameworthy.train import per_example_loss, train
 
 torch.set_num_threads(4)
 R = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-FLIP_FRAC, FLIP_SEED, DAMPING = 0.10, 7, 0.0178
+MODE = sys.argv[2] if len(sys.argv) > 2 else "uniform"
+FLIP_FRAC, FLIP_SEED = 0.10, 7
+DAMPINGS = (1e-3, 0.0178, 0.1, 1.0)
 
 d = load_mnist()
 n = len(d.y_train)
@@ -35,20 +41,21 @@ g = torch.Generator().manual_seed(FLIP_SEED)
 flip_idx = torch.randperm(n, generator=g)[: int(FLIP_FRAC * n)]
 y_noisy = d.y_train.clone()
 shift = torch.randint(1, 10, (len(flip_idx),), generator=g)
-y_noisy[flip_idx] = (y_noisy[flip_idx] + shift) % 10
+y_noisy[flip_idx] = (y_noisy[flip_idx] + (shift if MODE == "uniform" else 1)) % 10
 is_flip = np.zeros(n, bool)
 is_flip[flip_idx.numpy()] = True
 k_flag = int(is_flip.sum())
 
-scores = {"self_influence": [], "train_loss": []}
+scores = {f"self_influence@{lam:g}": [] for lam in DAMPINGS} | {"train_loss": []}
 for r in range(R):
     order = (
         torch.arange(n) if r == 0 else torch.randperm(n, generator=torch.Generator().manual_seed(r))
     )
     m = train("mnist_lr", d.x_train[order], y_noisy[order], seed=r)
-    scores["self_influence"].append(
-        lr_exact.self_influence(m, d.x_train, y_noisy, damping=DAMPING).numpy()
-    )
+    for lam in DAMPINGS:
+        scores[f"self_influence@{lam:g}"].append(
+            lr_exact.self_influence(m, d.x_train, y_noisy, damping=lam).numpy()
+        )
     scores["train_loss"].append(per_example_loss(m, d.x_train, y_noisy).numpy())
     print(f"run {r} done", flush=True)
 
@@ -61,7 +68,7 @@ def topset(s):
     return set(np.argsort(-s)[:k_flag].tolist())
 
 
-report = {"n_flipped": k_flag, "runs": R, "damping": DAMPING, "scores": {}}
+report = {"mode": MODE, "n_flipped": k_flag, "runs": R, "scores": {}}
 for name, runs in scores.items():
     aucs = [roc_auc_score(is_flip, s) for s in runs]
     precs = [prec_at_k(s) for s in runs]
@@ -85,10 +92,21 @@ for name, runs in scores.items():
         "topk_jaccard_between_runs": [round(float(np.mean(jac)), 4), round(float(np.std(jac)), 4)],
         "rank_averaged_over_k_runs": agg,
     }
-    print(name, json.dumps(report["scores"][name]), flush=True)
+    r_ = report["scores"][name]
+    print(
+        f"{name:22s} AUC {r_['single_run_auc'][0]:.4f}  P@k {r_['single_run_prec_at_k'][0]:.4f}  "
+        f"jaccard {r_['topk_jaccard_between_runs'][0]:.3f}  "
+        f"P@k avg10 {r_['rank_averaged_over_k_runs'].get(10, {}).get('prec_at_k')}",
+        flush=True,
+    )
 
-si = np.mean([rankdata(s) for s in scores["self_influence"]], 0)
+best_si = max(
+    (k for k in scores if k.startswith("self_influence")),
+    key=lambda k: report["scores"][k]["single_run_prec_at_k"][0],
+)
+report["best_self_influence_damping"] = best_si
+si = np.mean([rankdata(s) for s in scores[best_si]], 0)
 tl = np.mean([rankdata(s) for s in scores["train_loss"]], 0)
 report["overlap_top_flags_si_vs_loss"] = round(len(topset(si) & topset(tl)) / k_flag, 4)
 print("overlap of top flags, self-influence vs loss:", report["overlap_top_flags_si_vs_loss"])
-(data_root() / "p3_mislabel_lr.json").write_text(json.dumps(report, indent=1))
+(data_root() / f"p3_mislabel_lr_{MODE}.json").write_text(json.dumps(report, indent=1))
