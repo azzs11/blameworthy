@@ -50,8 +50,9 @@ fig, ax = plt.subplots(figsize=(6.4, 3.6))
 series = [
     ("MNIST-LR, values (Pearson)", rel["mnist_lr"]["projection"]["pearson"], S1),
     ("MNIST-LR, ranks (Spearman)", rel["mnist_lr"]["projection"]["spearman"], S2),
-    ("MNIST-MLP, values (Pearson)", rel["mnist_mlp"]["projection"]["pearson"], S3),
 ]
+if "mnist_mlp" in rel:  # absent after `repro.sh quick`
+    series.append(("MNIST-MLP, values (Pearson)", rel["mnist_mlp"]["projection"]["pearson"], S3))
 for label, p, c in series:
     r = p["single_run_r"]
     ax.plot(k, k * r / (1 + (k - 1) * r), color=c, label=label)
@@ -160,9 +161,12 @@ if rr:
         ("train_loss_avg10", "training loss, 10 runs"),
         ("train_loss_1run", "training loss, 1 run"),
     ]
-    fig, axes = plt.subplots(1, len(rows), figsize=(3.3 * len(rows), 2.9), sharey=True)
-    axes = np.atleast_1d(axes)
-    for ax, r in zip(axes, rows, strict=True):
+    order = {"mnist_lr": 0, "mnist_mlp": 1}
+    rows.sort(key=lambda r: (order[r["setting"]], r["mode"] != "uniform"))
+    nr = (len(rows) + 1) // 2
+    fig, axes = plt.subplots(nr, 2, figsize=(8, 2.8 * nr), sharey=True, sharex=True, squeeze=False)
+    axes = axes.ravel()
+    for ax, r in zip(axes, rows, strict=False):
         y = np.arange(len(keys))[::-1]
         for yi, (kk, _) in zip(y, keys, strict=True):
             m, se = r[kk]["gain_vs_random"]
@@ -174,12 +178,20 @@ if rr:
             )
         ax.axvline(0, color=INK2, lw=1)
         model = "LR" if r["setting"] == "mnist_lr" else "MLP"
-        ax.set_title(f"MNIST-{model}, {r['mode']} flips", loc="left", fontsize=10)
+        ax.set_title(f"MNIST-{model}, {r['mode']} noise", loc="left", fontsize=10)
         ax.set_ylim(-0.6, len(keys) - 0.3)
         ax.grid(axis="y", visible=False)
+    for ax in axes[-2:]:
         ax.set_xlabel("accuracy gain vs random removal (pp)")
     axes[0].set_yticks(np.arange(len(keys))[::-1], [lbl for _, lbl in keys])
-    fig.suptitle("Remove 10% flagged, retrain 10x", x=0.02, y=1.06, ha="left", fontsize=11)
+    fig.tight_layout()
+    fig.suptitle(
+        "Remove the top 10% flagged, retrain 10x (bars: ±2 SE)",
+        x=0.02,
+        y=1.03,
+        ha="left",
+        fontsize=11,
+    )
     fig.savefig(out / "remove_and_retrain.png")
     plt.close(fig)
 print("wrote", sorted(p.name for p in out.glob("*.png")))

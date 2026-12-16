@@ -21,6 +21,7 @@ run scripts/p1_damping.py
 run scripts/p1_tune.py mnist_lr            # ~45 min (TRAK-10 grid)
 run scripts/p1_table.py mnist_lr           # ~20 min (TRAK-50)
 run scripts/p1_strata.py
+run scripts/p1_disagreement.py
 
 # P2: truth reliability, LDS-target reliability, coverage (LR)
 run scripts/p2_lds_reliability.py mnist_lr 3
@@ -29,11 +30,14 @@ run scripts/p2_coverage.py 20
 # P3: mislabel detection (LR, Adult)
 run scripts/p3_mislabel_lr.py 10 uniform
 run scripts/p3_mislabel_lr.py 10 pairflip
+run scripts/p3_retrain_mnist.py mnist_lr uniform    # ~3 min each
+run scripts/p3_retrain_mnist.py mnist_lr pairflip
 run scripts/p3_adult.py                    # ~15 min
 run scripts/p3_operating_point.py
 
 if [[ "${1:-}" == "quick" ]]; then
   run scripts/p2_truth_reliability.py mnist_lr
+  run scripts/figures.py
   exit 0
 fi
 
@@ -46,3 +50,6 @@ run scripts/p1_tune.py mnist_mlp           # ~45 min
 run scripts/p1_table.py mnist_mlp          # ~1 h (TRAK-10)
 run scripts/p3_mislabel_mlp.py 10 uniform
 run scripts/p3_mislabel_mlp.py 10 pairflip
+run scripts/p3_retrain_mnist.py mnist_mlp uniform   # ~10 min each
+run scripts/p3_retrain_mnist.py mnist_mlp pairflip
+run scripts/figures.py

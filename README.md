@@ -34,6 +34,8 @@ retrains per removed example** for logistic regression and about **13,000**
 for the MLP. At 3.3 s per MLP retrain that is not a laptop project, or a
 cluster one.
 
+![reliability of exact LOO vs number of retrains](figures/truth_reliability.png)
+
 **3. The proxy's own targets hold up better than LOO.** Retraining dattri's 50
 half-data subsets under new seeds and orders, the LDS targets agree with
 themselves at Spearman 0.87 (LR) and 0.60 (MLP). Removing half the data is a
@@ -61,6 +63,16 @@ would reach about 0.64 Spearman against one run. Exact IF gets 85% of that,
 TRAK-50 60%. Faithfulness does not depend on example difficulty once class and
 per-example truth noise are controlled, so there is no hard stratum to fix.
 
+![methods vs LDS and exact LOO](figures/methods_vs_truth.png)
+
+When IF and TRAK-50 disagree about a test point's top 10 (about 4 of the 10
+examples), the truth sides with IF: its disputed picks sit at the 96th
+percentile of the 10-run averaged LOO effect, TRAK's at the 79th. Averaging the
+two methods' ranks scores below IF alone (0.54 vs 0.60 against averaged truth).
+How much two methods agree on a test point predicts whether the weaker one is
+right there (Spearman 0.47), and says nothing about the stronger one (−0.03).
+Agreement between methods is not a confidence signal for the best method.
+
 **6. Attribution uncertainty, checked for coverage.** Intervals from the spread
 of IF across 20 independently trained checkpoints cover a fresh exact-LOO run
 **7%** of the time at nominal 90%. Split-conformal intervals, calibrated against
@@ -68,6 +80,8 @@ truth runs, cover 91% on held-out test points and held-out runs. No
 attribution-side signal (ensemble spread, effect size) makes them narrower than
 constant width; an oracle that knew each pair's truth noise would be ~30%
 narrower. The noise is local; current methods can't see where.
+
+<img src="figures/coverage.png" alt="coverage of naive vs conformal intervals" width="420">
 
 **7. Mislabel detection, as a tool.**
 
@@ -82,6 +96,17 @@ narrower. The noise is local; current methods can't see where.
   Jaccard 0.26. Rank-averaging 10 runs lifts precision from 0.51 to 0.67. For
   logistic regression (Jaccard 0.86) it adds 0.01. Train twice, compare flags,
   and only aggregate if they disagree.
+- Removal on MNIST (10% flips, remove the top 500, retrain 10 times, score on
+  9,500 test images nothing else touches): for the MLP, averaging the detector
+  over 10 runs nearly doubles the gain (self-influence +1.8 → +3.4 pp over
+  random removal; the oracle gets +5.2). For logistic regression it barely
+  matters, and self-influence beats training loss after retraining (+0.3 to
+  +0.55 pp, paired) despite lower precision (0.79 vs 0.84). Same pattern as
+  Adult: the score that finds the most flips is not the score whose removal
+  helps most. On the LR with uniform flips, self-influence removal matches the
+  oracle; some of what it removes is clean but harmful.
+
+![remove-and-retrain on MNIST](figures/remove_and_retrain.png)
 - On Adult's own labels (no injection), removing the top 5% by any score
   **lowers** held-out accuracy by ~0.3 pp. The flagged examples are mostly hard,
   not wrong. Operating point: flag for review, don't delete. At a 0.7 precision
@@ -118,7 +143,11 @@ scripts/repro.sh quick        # every LR and Adult number (~2 h)
 scripts/repro.sh              # everything, incl. MLP truth sweeps (~10 h)
 ```
 
-CPU only, 16 GB RAM, nothing to download by hand. Results land in `data/`.
+CPU only, 16 GB RAM, nothing to download by hand. Results land in `data/`,
+figures in `figures/`.
+
+As a library: `pip install git+https://github.com/azzs11/blameworthy`. Data
+then goes to `~/.cache/blameworthy`, or wherever `BLAMEWORTHY_DATA` points.
 CI recomputes the headline influence-function numbers and a slice of result 1
 from a cold clone on every push.
 
