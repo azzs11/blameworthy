@@ -12,6 +12,22 @@ and checks both the methods and the truth itself.
 
 The short version: the truth needed checking more than the methods did.
 
+- **Single-example "exact" truth is a laptop object only for convex models.**
+  For logistic regression it settles after ~6 retrains per example; for a
+  small MLP it would take ~2,000 (values) to 13,000 (ranks). Group-removal
+  truth (what LDS uses) stays reliable and cheap.
+- **On the convex model, the influence function is the best method on every
+  yardstick**, and LDS ranks methods the same way exact LOO does once
+  each is tuned. On the MLP, methods get ~13% of what the group truth allows.
+- **For cleaning labels, rank by loss, then aggregate and confirm by
+  retraining.** Loss finds the most flips; self-influence plus a clean
+  validation set removes the most harmful ones; averaging over runs is what
+  matters for non-convex models. On real labels, flag for review, don't
+  delete.
+
+Who this is for: anyone grading a data-attribution method, choosing one for
+data cleaning, or deciding how much retraining a ground truth needs.
+
 ## What came out
 
 **1. "Exact" LOO truth is exact for one training run, not for the model.**
@@ -166,6 +182,32 @@ Single-example truth stops being a laptop object between the first two rows.
 Group truth stays cheap through the third. That's the practical argument for
 grading on group removals, and for checking their reliability before trusting
 them.
+
+## Use it
+
+To rank the rows of a CSV by how likely their label is wrong:
+
+```bash
+uv run blameworthy flag data.csv --label income --out flags.csv
+uv run blameworthy flag data.csv --label income --val trusted.csv --out flags.csv
+```
+
+The output is the input, sorted most suspect first, with `suspicion` (0–1) and
+`flagged` (top 8% by default; `--frac` to change). Without `--val` the score
+is out-of-fold loss of a converged logistic regression; with a validation file
+whose labels you trust, it is self-influence + validation harm. On Adult with
+10% injected flips the default flags 8% of rows at precision 0.73, recall 0.58.
+Validation harm only works if the validation labels are clean: computed
+against noisy folds instead, it finds flips at 0.24 precision (chance 0.10),
+so the tool doesn't pretend otherwise.
+
+The same question shows up in retrieval, where training labels are
+query–document relevance judgments, and noisy ones (click-derived, crowd, or
+LLM-assigned) are the norm. A relevance model trained on a small judged
+collection is in the regime studied here, and the results carry over: rank
+suspect judgments by out-of-fold loss, confirm with a clean held-out set and
+remove-and-retrain, and expect averaging over runs to matter once the model
+is not convex. Not tested here on a retrieval dataset.
 
 ## What didn't work, or isn't claimed
 

@@ -143,6 +143,17 @@ CLAIMS = [
             (get("p1_ci_2way", "if_exact-1", "spearman", "one_way", 1, 1), ".3f"),
         ],
     ),
+    (
+        "the default flags 8% of rows at precision {}, recall {}.",
+        [
+            (get("p4_cli_check", "default", "precision"), ".2f"),
+            (get("p4_cli_check", "default", "recall"), ".2f"),
+        ],
+    ),
+    (
+        "it finds flips at {} precision (chance 0.10)",
+        [(get("p4_cli_check", "noisy_validation_prec_at_500", "val_harm_noisy"), ".2f")],
+    ),
 ]
 
 
