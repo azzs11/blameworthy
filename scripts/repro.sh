@@ -32,6 +32,8 @@ run scripts/p3_mislabel_lr.py 10 uniform
 run scripts/p3_mislabel_lr.py 10 pairflip
 run scripts/p3_retrain_mnist.py mnist_lr uniform    # ~3 min each
 run scripts/p3_retrain_mnist.py mnist_lr pairflip
+run scripts/p3_retrain_mnist.py mnist_lr uniform 11  # fresh flip draw (damping picked on 7)
+run scripts/p3_retrain_mnist.py mnist_lr pairflip 11
 run scripts/p3_adult.py                    # ~15 min
 run scripts/p3_operating_point.py
 

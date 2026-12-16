@@ -10,7 +10,10 @@ Scores: self-influence (LR: closed-form IF at damping 1e-3, best for detection;
 MLP: squared gradient norm) and training loss, from one run or rank-averaged
 over 10.
 
-Usage: uv run python scripts/p3_retrain_mnist.py SETTING [uniform|pairflip]
+The LR self-influence damping was picked on flip seed 7, so seed 7 results are
+optimistic for self-influence; pass FLIP_SEED (e.g. 11) for a fresh draw.
+
+Usage: uv run python scripts/p3_retrain_mnist.py SETTING [uniform|pairflip] [FLIP_SEED]
 """
 
 import json
@@ -28,11 +31,12 @@ from blameworthy.train import per_example_loss, train
 torch.set_num_threads(2)
 SETTING = sys.argv[1]
 MODE = sys.argv[2] if len(sys.argv) > 2 else "uniform"
+FLIP_SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 7
 R, E = 10, 10
 d = load_mnist(n_test=10000)
 x_eval, y_eval = d.x_test[N_TEST:], d.y_test[N_TEST:]
 n = len(d.y_train)
-g = torch.Generator().manual_seed(7)
+g = torch.Generator().manual_seed(FLIP_SEED)
 flip_idx = torch.randperm(n, generator=g)[: n // 10]
 shift = torch.randint(1, 10, (len(flip_idx),), generator=g)
 y_noisy = d.y_train.clone()
@@ -98,7 +102,14 @@ rand = np.mean([acc[f"random{b}"] for b in range(3)], 0)
 
 is_flip = np.zeros(n, bool)
 is_flip[flip_idx.numpy()] = True
-report = {"setting": SETTING, "mode": MODE, "k": k, "eval_n": len(y_eval), "retrains": E}
+report = {
+    "setting": SETTING,
+    "mode": MODE,
+    "flip_seed": FLIP_SEED,
+    "k": k,
+    "eval_n": len(y_eval),
+    "retrains": E,
+}
 for name, a in acc.items():
     if name.startswith("random"):
         continue
@@ -120,4 +131,5 @@ for runs in ("1run", "avg10"):
     ]
 report["per_retrain_acc"] = {name: a.round(4).tolist() for name, a in acc.items()}
 print(json.dumps(report, indent=1))
-(data_root() / f"p3_retrain_{SETTING}_{MODE}.json").write_text(json.dumps(report, indent=1))
+suffix = f"_flip{FLIP_SEED}" if FLIP_SEED != 7 else ""
+(data_root() / f"p3_retrain_{SETTING}_{MODE}{suffix}.json").write_text(json.dumps(report, indent=1))

@@ -100,11 +100,13 @@ narrower. The noise is local; current methods can't see where.
   9,500 test images nothing else touches): for the MLP, averaging the detector
   over 10 runs nearly doubles the gain (self-influence +1.8 → +3.4 pp over
   random removal; the oracle gets +5.2). For logistic regression it barely
-  matters, and self-influence beats training loss after retraining (+0.3 to
-  +0.55 pp, paired) despite lower precision (0.79 vs 0.84). Same pattern as
-  Adult: the score that finds the most flips is not the score whose removal
-  helps most. On the LR with uniform flips, self-influence removal matches the
-  oracle; some of what it removes is clean but harmful.
+  matters, and self-influence beats training loss after retraining (+0.2 to
+  +0.3 pp, paired, s.e. ≤0.1) despite lower precision (0.79 vs 0.83). Same
+  pattern as Adult: the score that finds the most flips is not the score whose
+  removal helps most. On the LR with uniform flips, self-influence removal
+  matches the oracle; some of what it removes is clean but harmful. (LR numbers
+  are on a fresh flip draw, since the self-influence damping was picked on the
+  first one; the first draw gave a larger, optimistic gap.)
 
 ![remove-and-retrain on MNIST](figures/remove_and_retrain.png)
 - On Adult's own labels (no injection), removing the top 5% by any score

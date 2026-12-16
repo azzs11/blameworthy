@@ -151,7 +151,7 @@ fig.savefig(out / "coverage.png")
 plt.close(fig)
 
 # 4. remove-and-retrain on MNIST (if results exist)
-rr = sorted(root.glob("p3_retrain_mnist_*.json"))
+rr = sorted(p for p in root.glob("p3_retrain_mnist_*.json") if "_flip" not in p.name)
 if rr:
     rows = [json.loads(p.read_text()) for p in rr]
     keys = [
