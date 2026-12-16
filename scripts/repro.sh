@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Regenerate every number in the README, in dependency order.
+# Times are wall-clock on a 16 GB Apple Silicon laptop (CPU only).
+# Everything is cached under data/; re-running skips finished work.
+#
+#   scripts/repro.sh          # everything (~10 h, mostly the MLP truth sweeps)
+#   scripts/repro.sh quick    # logistic regression only (~2 h)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+run() { echo "==> $*"; uv run python -u "$@"; }
+
+uv sync --locked
+
+# P0: exact LOO truth, regenerated across init seeds and data orders (LR: ~8 min each, 4 in parallel)
+for s in 0 1 2 3 4; do run scripts/p0_seed_noise.py mnist_lr "$s" & done; wait
+for so in "0 1" "0 2" "0 3" "1 1" "1 2"; do run scripts/p0_seed_noise.py mnist_lr $so & done; wait
+run scripts/p0_seed_noise_report.py mnist_lr
+
+# P1: methods vs truth (LR)
+run scripts/p1_damping.py
+run scripts/p1_tune.py mnist_lr            # ~45 min (TRAK-10 grid)
+run scripts/p1_table.py mnist_lr           # ~20 min (TRAK-50)
+run scripts/p1_strata.py
+
+# P2: truth reliability, LDS-target reliability, coverage (LR)
+run scripts/p2_lds_reliability.py mnist_lr 3
+run scripts/p2_coverage.py 20
+
+# P3: mislabel detection (LR, Adult)
+run scripts/p3_mislabel_lr.py 10 uniform
+run scripts/p3_mislabel_lr.py 10 pairflip
+run scripts/p3_adult.py                    # ~15 min
+run scripts/p3_operating_point.py
+
+if [[ "${1:-}" == "quick" ]]; then
+  run scripts/p2_truth_reliability.py mnist_lr
+  exit 0
+fi
+
+# MLP: truth sweeps (~30 min each, 3 in parallel), then everything that depends on them
+for so in "0" "1" "2" "0 1" "0 2" "1 1"; do run scripts/p0_seed_noise.py mnist_mlp $so & done; wait
+run scripts/p0_seed_noise_report.py mnist_mlp
+run scripts/p2_truth_reliability.py mnist_lr mnist_mlp
+run scripts/p2_lds_reliability.py mnist_mlp 3
+run scripts/p1_tune.py mnist_mlp           # ~45 min
+run scripts/p1_table.py mnist_mlp          # ~1 h (TRAK-10)
+run scripts/p3_mislabel_mlp.py 10 uniform
+run scripts/p3_mislabel_mlp.py 10 pairflip
