@@ -11,6 +11,10 @@ Scores (higher = more suspicious):
   val_harm        -(sum over validation points of the influence of i), i.e.
                   how much removing i is predicted to LOWER validation loss
   si+val          rank average of self_influence and val_harm
+  oof_loss        out-of-fold loss (5-fold): each example scored by a model that
+                  never saw it; the confident-learning-style baseline
+                  (Northcutt et al. 2021), no influence involved
+  oof+val         rank average of oof_loss and val_harm
 
 Part A (injected, 5 flip seeds): flip 10% of training labels; AUC, precision@|flips|; then
 remove the top-|flips| by each score, retrain, held-out accuracy, compared to
@@ -59,7 +63,24 @@ def scores_for(y_train):
     inf_val = lr_exact.influence(m, D.x_train, y_train, x_val, y_val, damping=L2).double().numpy()
     vh = -inf_val.sum(1)
     combo = (rankdata(si) + rankdata(vh)) / 2
-    return m, {"self_influence": si, "train_loss": tl, "val_harm": vh, "si+val": combo}
+    oof = np.empty(n)
+    folds = np.random.default_rng(123).permutation(n) % 5
+    for f in range(5):
+        tr, te = folds != f, folds == f
+        mf = fit(D.x_train[tr], y_train[tr])
+        with torch.no_grad():
+            oof[te] = torch.nn.functional.cross_entropy(
+                mf(D.x_train[te]), y_train[te], reduction="none"
+            ).numpy()
+    oof_val = (rankdata(oof) + rankdata(vh)) / 2
+    return m, {
+        "self_influence": si,
+        "train_loss": tl,
+        "val_harm": vh,
+        "si+val": combo,
+        "oof_loss": oof,
+        "oof+val": oof_val,
+    }
 
 
 def remove_and_retrain(y_train, drop):
