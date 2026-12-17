@@ -99,3 +99,49 @@ def tune_held_split(n_test: int = 500, seed: int = 20261216):
     perm = np.random.default_rng(seed).permutation(n_test)
     h = n_test // 2
     return np.sort(perm[:h]), np.sort(perm[h:])
+
+
+# Tuned reference methods on the held-out half (results/p1_table_*.json; a test
+# keeps these in sync). Mean over held-out test points.
+REFERENCE = {
+    "mnist_lr": {
+        "influence function (exact)": {"lds": 0.7337, "loo_spearman": 0.5423, "top10": 0.6808},
+        "TRAK-50": {"lds": 0.6524, "loo_spearman": 0.3829, "top10": 0.5836},
+        "TracIn": {"lds": 0.1828, "loo_spearman": 0.0477, "top10": 0.106},
+    },
+    "mnist_mlp": {  # LOO metrics omitted: single-run LOO truth is ~noise here
+        "TracIn": {"lds": 0.1038},
+        "TRAK-10": {"lds": 0.1009},
+    },
+}
+# What a perfect method could reach, given how noisy each truth is (README results 2-3).
+CEILING = {
+    "mnist_lr": {"lds": 0.934, "loo_spearman": 0.64},
+    "mnist_mlp": {"lds": 0.773, "loo_spearman": None},  # single-run LOO is ~noise
+}
+
+
+def grade_against_benchmark(scores: np.ndarray, setting: str, root=None) -> dict:
+    """Grade a (5000, 500) score matrix on dattri's MNIST slice, held-out half.
+
+    scores[i, j]: how much training example i helps test example j (positive =
+    removing it would raise j's loss), the orientation of influence functions.
+    LOO truth is dattri's single-run table; LOO metrics are per test point, so a
+    per-test baseline loss doesn't matter. Returns metric -> [mean, [lo, hi]],
+    with a two-way bootstrap (train rows and test points).
+    """
+    from blameworthy.benchmark import N_TEST, N_TRAIN, load_targets
+
+    s = np.asarray(scores, float)
+    if s.shape != (N_TRAIN, N_TEST):
+        raise ValueError(f"scores must be ({N_TRAIN}, {N_TEST}) train x test, got {s.shape}")
+    t = load_targets(setting, root)
+    _, held = tune_held_split()
+    loo = t.loo_targets.numpy()[:, held]
+    s_h = s[:, held]
+    out = {
+        "loo_spearman": bootstrap_ci_2way(s_h, loo, "spearman", n_boot=200),
+        "top10": bootstrap_ci(topk_overlap(s_h, loo)),
+        "lds": bootstrap_ci(lds_per_test(s_h, t.lds_targets[:, held], t.lds_subsets)),
+    }
+    return out

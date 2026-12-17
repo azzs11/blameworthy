@@ -252,6 +252,29 @@ largest gain on the two tables where removing flips barely matters (adult
 +0.23, bank-marketing +0.57). Where the oracle is near zero, a logistic
 regression simply isn't hurt much by 10% symmetric noise.
 
+To grade your own attribution method on the benchmark, save a (5000, 500)
+train-by-test score matrix (positive = the training example helps that test
+prediction, as with influence functions) and run:
+
+```bash
+uv run blameworthy grade scores.npy --setting mnist_lr
+```
+
+```
+mnist_lr, held-out test half               lds  loo_spearman         top10
+yours                                      0.643         0.366         0.591
+influence function (exact)                 0.734         0.542         0.681
+TRAK-50                                    0.652         0.383         0.584
+TracIn                                     0.183         0.048         0.106
+noise ceiling                              0.934         0.640             -
+95% CI, yours: lds [0.6314, 0.6552], loo_spearman [0.3578, 0.3733], top10 [0.5732, 0.6092]
+```
+
+(That one is TRAK-10.) It downloads only dattri's truth tables (~10 MB), grades
+on the same held-out half as the tables above, and puts your numbers next to
+the tuned methods and what a perfect method could reach given the noise in
+each truth. On `mnist_mlp` it reports LOO too but tells you to go by LDS.
+
 The same question shows up in retrieval, where training labels are
 query–document relevance judgments, and noisy ones (click-derived, crowd, or
 LLM-assigned) are the norm. A relevance model trained on a small judged

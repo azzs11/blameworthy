@@ -81,6 +81,26 @@ def _fetch(url: str, dest: Path) -> None:
     tmp.rename(dest)
 
 
+@dataclass(frozen=True)
+class Targets:
+    loo_targets: torch.Tensor  # (5000, 500)
+    lds_targets: torch.Tensor  # (50, 500), negated loss
+    lds_subsets: torch.Tensor  # (50, 2500)
+
+
+def load_targets(setting: str, root: Path | None = None) -> Targets:
+    """Only the truth tables (~10 MB), not the checkpoints: enough to grade scores."""
+    if setting not in SETTINGS:
+        raise ValueError(f"unknown setting {setting!r}; expected one of {SETTINGS}")
+    base = (root or data_root()) / "dattri" / setting
+    files = ("loo/target_values_loo.pt", "lds/target_values_lds.pt", "lds/indices_lds.pt")
+    for f in files:
+        if not (base / f).exists():
+            _fetch(f"{HF_ROOT}/{setting}/{f}?download=true", base / f)
+    loo, lds, sub = (torch.load(base / f, map_location="cpu") for f in files)
+    return Targets(loo, lds, sub.long())
+
+
 def download_setting(setting: str, root: Path | None = None) -> Path:
     if setting not in SETTINGS:
         raise ValueError(f"unknown setting {setting!r}; expected one of {SETTINGS}")
