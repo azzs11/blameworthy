@@ -287,11 +287,19 @@ each truth. On `mnist_mlp` it reports LOO too but tells you to go by LDS.
 
 The same question shows up in retrieval, where training labels are
 query–document relevance judgments, and noisy ones (click-derived, crowd, or
-LLM-assigned) are the norm. A relevance model trained on a small judged
-collection is in the regime studied here, and the results carry over: rank
-suspect judgments by out-of-fold loss, confirm with a clean held-out set and
-remove-and-retrain, and expect averaging over runs to matter once the model
-is not convex. Not tested here on a retrieval dataset.
+LLM-assigned) are the norm. Tested on SciFact (BEIR): 809 training claims, the
+top 20 abstracts by TF-IDF plus the judged ones as candidates (13,091 training
+pairs, 5.6% relevant; a fifth of the claims held out as the clean `--val` set), eight lexical features (TF-IDF, BM25, LSA, title overlap, rank,
+lengths) and a logistic-regression reranker. 20% of the relevant pairs were
+relabelled non-relevant and as many non-relevant pairs relevant (294 corrupted
+pairs; 3 seeds). `flag` finds them about as well as on the tables: AUROC 0.88,
+72% of the corrupted pairs in the top 8% (cleanlab: 0.88, 71%). But the
+reranker doesn't care: nDCG@10 on the 300 test claims is 0.674 with clean
+labels and 0.674 with noisy ones, removing exactly the corrupted pairs gains
+0.001, and removing the flagged 8% *costs* 0.003, because the flags also take
+out real but hard relevant pairs. With a few strong features the model
+shrugs off this noise, so here `flag` is a way to audit the judgments, not to
+improve the ranker; a higher-capacity reranker may be different (not tested).
 
 ## What didn't work, or isn't claimed
 

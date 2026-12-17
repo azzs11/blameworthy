@@ -247,6 +247,30 @@ CLAIMS.append(
     )
 )
 CLAIMS.append(("just misses (p = {})", [(get("p3_holm", "oof+val", "p_holm"), ".3f")]))
+_m = get("p4_retrieval", "mean_over_seeds")
+CLAIMS.append(
+    (
+        "AUROC {},\n{}% of the corrupted pairs in the top 8% (cleanlab: {}, {}%)",
+        [
+            (_m["oof"]["auroc"], ".2f"),
+            (100 * _m["oof"]["recall"], ".0f"),
+            (_m["cleanlab"]["auroc"], ".2f"),
+            (100 * _m["cleanlab"]["recall"], ".0f"),
+        ],
+    )
+)
+CLAIMS.append(
+    (
+        "is {} with clean\nlabels and {} with noisy ones, removing exactly the corrupted pairs"
+        " gains\n{}, and removing the flagged 8% *costs* {}",
+        [
+            (_m["ndcg_clean_labels"], ".3f"),
+            (_m["ndcg_noisy"], ".3f"),
+            (_m["ndcg_drop_flips"] - _m["ndcg_noisy"], ".3f"),
+            (_m["ndcg_noisy"] - _m["oof"]["ndcg_after_drop"], ".3f"),
+        ],
+    )
+)
 for _t in ("adult", "bank-marketing", "spambase", "credit-g", "segment", "letter"):
     _b = get("p4_cli_bench", _t)
     CLAIMS.append(

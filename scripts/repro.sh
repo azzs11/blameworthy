@@ -40,6 +40,7 @@ run scripts/p3_adult.py confirm            # fresh flip seeds for the picked sco
 run scripts/p3_holm.py                     # Holm correction over the six scores
 run scripts/p3_operating_point.py
 run scripts/p4_cli_check.py
+run scripts/p4_retrieval.py                # ~5 min, SciFact noisy relevance labels
 run scripts/p4_cli_bench.py               # ~5 min, vs cleanlab on 6 OpenML tables
 run scripts/p3_adult_mlp.py                # ~10 min
 # exact truth under 10% label flips (4 sweeps, ~9 min each in parallel)
