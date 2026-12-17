@@ -53,5 +53,25 @@
    ]
   ],
   "test_acc_mean_over_subsets": 0.6109
+ },
+ "cifar2_resnet9_strong": {
+  "device": "mps",
+  "recipe": "strong",
+  "n_runs": 2,
+  "run_vs_run_spearman_across_subsets": [
+   0.4094,
+   [
+    0.399,
+    0.42
+   ]
+  ],
+  "ours_vs_dattri_release_spearman": [
+   0.2384,
+   [
+    0.2275,
+    0.2493
+   ]
+  ],
+  "test_acc_mean_over_subsets": 0.7323
  }
 }

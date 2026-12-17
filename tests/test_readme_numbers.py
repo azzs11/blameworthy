@@ -16,6 +16,14 @@ def get(file, *path):
     return reduce(lambda x, k: x[k], path, d)
 
 
+def _r(key):  # run-vs-run reliability of group truth
+    return get("p2_lds_reliability", key, "run_vs_run_spearman_across_subsets", 0)
+
+
+def _k(r):  # Spearman-Brown: retrains per subset for reliability 0.8
+    return 4 * (1 - r) / r
+
+
 # (phrase in README with {} placeholders, [(value, format spec)])
 CLAIMS = [
     (
@@ -50,32 +58,36 @@ CLAIMS = [
         ],
     ),
     (
-        "agree at Spearman {}, about {} retrains per subset",
+        "sets of 50 half-data retrains agree at Spearman {}, about {} retrains per\nsubset",
+        [(_r("cifar2_resnet9"), ".2f"), (_k(_r("cifar2_resnet9")), ".0f")],
+    ),
+    (
+        "horizontal flips; {}%), they agree at {}, about {}.",
         [
             (
-                get(
-                    "p2_lds_reliability",
-                    "cifar2_resnet9",
-                    "run_vs_run_spearman_across_subsets",
-                    0,
-                ),
+                100
+                * get("p2_lds_reliability", "cifar2_resnet9_strong", "test_acc_mean_over_subsets"),
+                ".0f",
+            ),
+            (_r("cifar2_resnet9_strong"), ".2f"),
+            (_k(_r("cifar2_resnet9_strong")), ".0f"),
+        ],
+    ),
+    (
+        "ours match dattri's at\n{} (their recipe) and {} (ours)",
+        [
+            (
+                get("p2_lds_reliability", "cifar2_resnet9", "ours_vs_dattri_release_spearman", 0),
                 ".2f",
             ),
             (
-                4
-                * (
-                    1
-                    - get(
-                        "p2_lds_reliability",
-                        "cifar2_resnet9",
-                        "run_vs_run_spearman_across_subsets",
-                        0,
-                    )
-                )
-                / get(
-                    "p2_lds_reliability", "cifar2_resnet9", "run_vs_run_spearman_across_subsets", 0
+                get(
+                    "p2_lds_reliability",
+                    "cifar2_resnet9_strong",
+                    "ours_vs_dattri_release_spearman",
+                    0,
                 ),
-                ".0f",
+                ".2f",
             ),
         ],
     ),
