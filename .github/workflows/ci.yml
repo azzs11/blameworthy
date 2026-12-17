@@ -16,3 +16,16 @@ jobs:
           path: data
           key: dattri-mnist-v1
       - run: uv run pytest -q
+
+  # the wheel, installed cold into a bare venv, runs the CLI end to end
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build --wheel
+      - run: |
+          uv venv /tmp/cold --python 3.11
+          uv pip install --python /tmp/cold/bin/python dist/*.whl \
+            --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+      - run: /tmp/cold/bin/python scripts/smoke_cli.py /tmp/cold/bin/blameworthy
