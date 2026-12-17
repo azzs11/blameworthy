@@ -37,6 +37,7 @@ run scripts/p3_retrain_mnist.py mnist_lr uniform 11  # fresh flip draw (damping 
 run scripts/p3_retrain_mnist.py mnist_lr pairflip 11
 run scripts/p3_adult.py                    # ~15 min
 run scripts/p3_adult.py confirm            # fresh flip seeds for the picked score
+run scripts/p3_holm.py                     # Holm correction over the six scores
 run scripts/p3_operating_point.py
 run scripts/p4_cli_check.py
 run scripts/p4_cli_bench.py               # ~5 min, vs cleanlab on 6 OpenML tables

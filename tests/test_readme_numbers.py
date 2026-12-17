@@ -224,6 +224,17 @@ CLAIMS = [
     ),
 ]
 
+CLAIMS.append(
+    (
+        "self-influence + validation harm (p = {}) and validation harm alone\n  (+{}, p = {})",
+        [
+            (get("p3_holm", "si+val", "p_holm"), ".3f"),
+            (get("p3_holm", "val_harm", "gain_pp"), ".2f"),
+            (get("p3_holm", "val_harm", "p_holm"), ".3f"),
+        ],
+    )
+)
+CLAIMS.append(("just misses (p = {})", [(get("p3_holm", "oof+val", "p_holm"), ".3f")]))
 for _t in ("adult", "bank-marketing", "spambase", "credit-g", "segment", "letter"):
     _b = get("p4_cli_bench", _t)
     CLAIMS.append(

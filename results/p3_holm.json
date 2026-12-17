@@ -1,0 +1,38 @@
+{
+ "val_harm": {
+  "gain_pp": 0.44,
+  "p": 0.0018,
+  "p_holm": 0.011,
+  "significant_at_05_holm": true
+ },
+ "si+val": {
+  "gain_pp": 0.6,
+  "p": 0.0026,
+  "p_holm": 0.0132,
+  "significant_at_05_holm": true
+ },
+ "oof+val": {
+  "gain_pp": 0.63,
+  "p": 0.0137,
+  "p_holm": 0.0548,
+  "significant_at_05_holm": false
+ },
+ "train_loss": {
+  "gain_pp": 0.31,
+  "p": 0.0262,
+  "p_holm": 0.0786,
+  "significant_at_05_holm": false
+ },
+ "oof_loss": {
+  "gain_pp": 0.28,
+  "p": 0.0488,
+  "p_holm": 0.0976,
+  "significant_at_05_holm": false
+ },
+ "self_influence": {
+  "gain_pp": 0.19,
+  "p": 0.274,
+  "p_holm": 0.274,
+  "significant_at_05_holm": false
+ }
+}

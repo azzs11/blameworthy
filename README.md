@@ -146,7 +146,12 @@ effects, the baseline already knew.
   so it was re-tested on five fresh ones: +0.60 pp (s.e. 0.09, 4/5), about
   three quarters of what removing exactly the flipped labels gets (+0.78).
   Out-of-fold loss + validation harm does as well (+0.63), so the
-  validation-harm term carries it; self-influence alone gets +0.19.
+  validation-harm term carries it; self-influence alone gets +0.19. Tested
+  across the five seeds with Holm's correction over the six scores compared,
+  self-influence + validation harm (p = 0.013) and validation harm alone
+  (+0.44, p = 0.011) clear 0.05; out-of-fold loss + validation harm, with
+  more spread between seeds, just misses (p = 0.055), and the loss scores and
+  self-influence don't.
 - Stability: for the MLP, the top-500 flags of two training runs overlap at
   Jaccard 0.26. Rank-averaging 10 runs lifts precision from 0.51 to 0.67. For
   logistic regression (Jaccard 0.86) it adds 0.01. Train twice, compare flags,
