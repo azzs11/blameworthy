@@ -224,6 +224,21 @@ CLAIMS = [
     ),
 ]
 
+for _t in ("adult", "bank-marketing", "spambase", "credit-g", "segment", "letter"):
+    _b = get("p4_cli_bench", _t)
+    CLAIMS.append(
+        (
+            f"| {_t} | {_b['n_train']} | {_b['n_classes']} | {{}} / {{}} | {{}} / {{}} | {{}} |",
+            [
+                (_b["oof"]["auroc"], ".3f"),
+                (_b["cleanlab"]["auroc"], ".3f"),
+                (100 * _b["oof"]["gain"], "+.2f"),
+                (100 * _b["cleanlab"]["gain"], "+.2f"),
+                (100 * _b["oracle_gain"], "+.2f"),
+            ],
+        )
+    )
+
 
 def _norm(s):
     return " ".join(s.replace("\u2212", "-").split())

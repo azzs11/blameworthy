@@ -229,6 +229,29 @@ Validation harm only works if the validation labels are clean: computed
 against noisy folds instead, it finds flips at 0.24 precision (chance 0.10),
 so the tool doesn't pretend otherwise.
 
+Against [cleanlab](https://github.com/cleanlab/cleanlab) on six OpenML tables
+(10% flips, 3 flip seeds each; cleanlab given 5-fold logistic-regression
+probabilities), the default score is the same signal and performs the same.
+"Gain" is clean-test accuracy after dropping the top 8% and refitting, minus
+dropping a random 8%, in points:
+
+| table | rows | classes | AUROC flag / cleanlab | gain flag / cleanlab | gain, drop exactly the flips |
+|---|---|---|---|---|---|
+| adult | 5000 | 2 | 0.924 / 0.924 | +0.08 / +0.14 | +0.26 |
+| bank-marketing | 5000 | 2 | 0.966 / 0.966 | +0.07 / +0.17 | −0.13 |
+| spambase | 2760 | 2 | 0.958 / 0.957 | +1.45 / +1.53 | +1.78 |
+| credit-g | 600 | 2 | 0.812 / 0.809 | +0.88 / +0.72 | +1.22 |
+| segment | 1386 | 7 | 0.992 / 0.993 | +2.89 / +2.68 | +1.59 |
+| letter | 5000 | 26 | 0.971 / 0.972 | +2.67 / +2.82 | +2.28 |
+
+So `flag` is a small, dependency-light version of the standard recipe, not an
+improvement on it. Two things it adds: a fixed review budget instead of
+cleanlab's own cut (which flags 1.2–2.4× the number of flips, at precision
+0.26–0.73), and `--val`, which ranks flips worse (AUROC 0.79–0.98) but gave the
+largest gain on the two tables where removing flips barely matters (adult
++0.23, bank-marketing +0.57). Where the oracle is near zero, a logistic
+regression simply isn't hurt much by 10% symmetric noise.
+
 The same question shows up in retrieval, where training labels are
 query–document relevance judgments, and noisy ones (click-derived, crowd, or
 LLM-assigned) are the norm. A relevance model trained on a small judged
