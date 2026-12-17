@@ -15,7 +15,8 @@ The short version: the truth needed checking more than the methods did.
 - **Single-example "exact" truth is a laptop object only for convex models.**
   For logistic regression it settles after ~6 retrains per example; for a
   small MLP it would take ~2,000 (values) to 13,000 (ranks). Group-removal
-  truth (what LDS uses) stays reliable and cheap.
+  truth (what LDS uses) stays reliable and cheap for both, but not for
+  ResNet-9 on CIFAR-2 (Spearman 0.07 run to run).
 - **On the convex model, the influence function is the best method on every
   yardstick**, and LDS ranks methods the same way exact LOO does once
   each is tuned. On the MLP, methods get ~13% of what the group truth allows.
@@ -60,7 +61,11 @@ cluster one.
 **3. The proxy's own targets hold up better than LOO.** Retraining dattri's 50
 half-data subsets under new seeds and orders, the LDS targets agree with
 themselves at Spearman 0.87 (LR) and 0.60 (MLP). Removing half the data is a
-signal that survives training noise; removing one example is not.
+signal that survives training noise; removing one example is not. That stops at
+ResNet-9: on CIFAR-2 (cat vs dog, 61% test accuracy at our 10-epoch budget), two
+independent sets of 50 half-data retrains agree at Spearman 0.07, about 57
+retrains per subset for reliability 0.8. Group truth is cheap for small models,
+not free for all of them.
 
 **4. Given converged training, the influence function is essentially exact.**
 On Adult with L2 logistic regression trained to the optimum (Newton; warm and
@@ -198,10 +203,11 @@ times the retrain counts from result 2. "Reliable" means reliability 0.8.
 |---|---|---|---|---|---|
 | MNIST logistic regression | 8k | 0.9 s | 1.2 h | 7 h (ranks) | under a minute |
 | MNIST MLP | 109k | 3 s | 4 h | 8,000 h (values), 55,000 h (ranks) | 4 min |
-| CIFAR-2 ResNet-9 | 4.8M | 28 min CPU, 4 min Apple GPU | 330 h on GPU | unknown, ≥ MLP | 5 h on GPU to measure |
+| CIFAR-2 ResNet-9 | 4.8M | 28 min CPU, 4 min Apple GPU | 330 h on GPU | unknown, ≥ MLP | ~70 h on GPU (57 runs × 50 subsets) |
 
 Single-example truth stops being a laptop object between the first two rows.
-Group truth stays cheap through the third. That's the practical argument for
+Group truth stays cheap through the second and costs a few days of GPU at the
+third. That's the practical argument for
 grading on group removals, and for checking their reliability before trusting
 them.
 

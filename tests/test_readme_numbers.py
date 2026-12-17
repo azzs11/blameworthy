@@ -50,6 +50,36 @@ CLAIMS = [
         ],
     ),
     (
+        "agree at Spearman {}, about {} retrains per subset",
+        [
+            (
+                get(
+                    "p2_lds_reliability",
+                    "cifar2_resnet9",
+                    "run_vs_run_spearman_across_subsets",
+                    0,
+                ),
+                ".2f",
+            ),
+            (
+                4
+                * (
+                    1
+                    - get(
+                        "p2_lds_reliability",
+                        "cifar2_resnet9",
+                        "run_vs_run_spearman_across_subsets",
+                        0,
+                    )
+                )
+                / get(
+                    "p2_lds_reliability", "cifar2_resnet9", "run_vs_run_spearman_across_subsets", 0
+                ),
+                ".0f",
+            ),
+        ],
+    ),
+    (
         "| influence function (exact) | {} | {} | {} | {} |",
         [
             (get("p1_table_mnist_lr", "methods", "if_exact-1", m, 0), ".2f")

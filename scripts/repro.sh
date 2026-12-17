@@ -64,5 +64,6 @@ run scripts/p3_mislabel_mlp.py 10 pairflip
 run scripts/p3_retrain_mnist.py mnist_mlp uniform   # ~10 min each
 run scripts/p3_retrain_mnist.py mnist_mlp pairflip
 run scripts/p4_feasibility.py
+run scripts/p4_resnet9_lds.py 2      # ~2.5 h on Apple GPU (MPS); resumable
 run scripts/collect_results.py
 run scripts/figures.py
