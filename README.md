@@ -72,6 +72,17 @@ undertraining, and the released targets inherit it: ours match dattri's at
 0.05 (their recipe) and 0.24 (ours). A ground truth is only as reliable as the
 training run behind it, so measure that before grading against it.
 
+Graded against that better-trained group truth (two runs averaged: reliability
+0.58, so a perfect method would reach about 0.76), the influence function on
+the final layer (exact, on penultimate features, damping tuned on the other
+half of test points) gets LDS 0.25 from one model and 0.32 averaged over five.
+Last-layer gradient dot products (TracIn) and feature similarity get 0.03–0.05.
+Full-gradient methods weren't run: 4.8M parameters is past this laptop.
+Against dattri's released targets the same scores read 0.19 and 0.24, close
+to the roughly 0.26 those targets allow, and the two weak methods swap places
+(gradient 0.09, similarity 0.01). Graded against noisy truth, a method looks
+nearly as good as it can get, and the order of weak methods is noise.
+
 **4. Given converged training, the influence function is essentially exact.**
 On Adult with L2 logistic regression trained to the optimum (Newton; warm and
 cold LOO fits agree to 1e-10), influence functions match exact LOO at Spearman

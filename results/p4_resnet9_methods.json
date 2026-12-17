@@ -1,0 +1,131 @@
+{
+ "k_models": 5,
+ "full_model_test_acc": 0.776,
+ "truth": "strong recipe, mean of 2 runs x 50 half-data subsets",
+ "truth_reliability_2run": 0.581,
+ "lds_noise_ceiling": 0.762,
+ "methods": {
+  "lastlayer_if-1": {
+   "lds": [
+    0.2537,
+    [
+     0.2361,
+     0.2717
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.1868,
+    [
+     0.1686,
+     0.205
+    ]
+   ]
+  },
+  "lastlayer_if-5": {
+   "lds": [
+    0.318,
+    [
+     0.2993,
+     0.337
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.2401,
+    [
+     0.2224,
+     0.2566
+    ]
+   ]
+  },
+  "lastlayer_grad-1": {
+   "lds": [
+    0.0251,
+    [
+     0.01,
+     0.0405
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.0894,
+    [
+     0.0717,
+     0.1062
+    ]
+   ]
+  },
+  "lastlayer_grad-5": {
+   "lds": [
+    0.035,
+    [
+     0.0197,
+     0.0506
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.0603,
+    [
+     0.0431,
+     0.0766
+    ]
+   ]
+  },
+  "feature_sim-1": {
+   "lds": [
+    0.0471,
+    [
+     0.0311,
+     0.063
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.0149,
+    [
+     -0.0017,
+     0.0327
+    ]
+   ]
+  },
+  "feature_sim-5": {
+   "lds": [
+    0.0426,
+    [
+     0.0266,
+     0.0582
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    0.0129,
+    [
+     -0.004,
+     0.0304
+    ]
+   ]
+  },
+  "random": {
+   "lds": [
+    -0.0027,
+    [
+     -0.0208,
+     0.0149
+    ]
+   ],
+   "lds_vs_dattri_release": [
+    -0.0033,
+    [
+     -0.0221,
+     0.0146
+    ]
+   ]
+  }
+ },
+ "if_damping_tuning_lds": {
+  "1e-06": 0.1659,
+  "1e-05": 0.1963,
+  "0.0001": 0.2307,
+  "0.001": 0.2115,
+  "0.01": 0.1613,
+  "0.1": 0.1139,
+  "1.0": 0.0541
+ },
+ "if_damping": 0.0001
+}

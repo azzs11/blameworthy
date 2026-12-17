@@ -271,6 +271,40 @@ CLAIMS.append(
         ],
     )
 )
+_rm = get("p4_resnet9_methods", "methods")
+CLAIMS.append(
+    (
+        "(two runs averaged: reliability\n{}, so a perfect method would reach about {})",
+        [
+            (get("p4_resnet9_methods", "truth_reliability_2run"), ".2f"),
+            (get("p4_resnet9_methods", "lds_noise_ceiling"), ".2f"),
+        ],
+    )
+)
+CLAIMS.append(
+    (
+        "gets LDS {} from one model and {} averaged over five",
+        [(_rm["lastlayer_if-1"]["lds"][0], ".2f"), (_rm["lastlayer_if-5"]["lds"][0], ".2f")],
+    )
+)
+CLAIMS.append(
+    (
+        "the same scores read {} and {}",
+        [
+            (_rm["lastlayer_if-1"]["lds_vs_dattri_release"][0], ".2f"),
+            (_rm["lastlayer_if-5"]["lds_vs_dattri_release"][0], ".2f"),
+        ],
+    )
+)
+CLAIMS.append(
+    (
+        "(gradient {}, similarity {})",
+        [
+            (_rm["lastlayer_grad-1"]["lds_vs_dattri_release"][0], ".2f"),
+            (_rm["feature_sim-1"]["lds_vs_dattri_release"][0], ".2f"),
+        ],
+    )
+)
 for _t in ("adult", "bank-marketing", "spambase", "credit-g", "segment", "letter"):
     _b = get("p4_cli_bench", _t)
     CLAIMS.append(
