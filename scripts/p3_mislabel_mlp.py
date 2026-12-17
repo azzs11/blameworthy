@@ -24,69 +24,71 @@ from blameworthy.benchmark import data_root, load_mnist
 from blameworthy.detect import grad_norm_sq, inject_flips
 from blameworthy.train import per_example_loss, train
 
-torch.set_num_threads(4)
-R = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-MODE = sys.argv[2] if len(sys.argv) > 2 else "uniform"
-d = load_mnist()
-n = len(d.y_train)
-y_noisy, flip_idx = inject_flips(d.y_train, 0.10, 7, MODE)
-is_flip = np.zeros(n, bool)
-is_flip[flip_idx.numpy()] = True
-k_flag = int(is_flip.sum())
 
+def main():
+    torch.set_num_threads(4)
+    R = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    MODE = sys.argv[2] if len(sys.argv) > 2 else "uniform"
+    d = load_mnist()
+    n = len(d.y_train)
+    y_noisy, flip_idx = inject_flips(d.y_train, 0.10, 7, MODE)
+    is_flip = np.zeros(n, bool)
+    is_flip[flip_idx.numpy()] = True
+    k_flag = int(is_flip.sum())
 
-scores = {"self_influence": [], "train_loss": []}
-for r in range(R):
-    gen = torch.Generator().manual_seed(r)
-    order = torch.arange(n) if r == 0 else torch.randperm(n, generator=gen)
-    m = train("mnist_mlp", d.x_train[order], y_noisy[order], seed=r)
-    m.eval()
-    scores["self_influence"].append(grad_norm_sq(m, d.x_train, y_noisy))
-    scores["train_loss"].append(per_example_loss(m, d.x_train, y_noisy).numpy())
-    print(f"run {r} done", flush=True)
+    scores = {"self_influence": [], "train_loss": []}
+    for r in range(R):
+        gen = torch.Generator().manual_seed(r)
+        order = torch.arange(n) if r == 0 else torch.randperm(n, generator=gen)
+        m = train("mnist_mlp", d.x_train[order], y_noisy[order], seed=r)
+        m.eval()
+        scores["self_influence"].append(grad_norm_sq(m, d.x_train, y_noisy))
+        scores["train_loss"].append(per_example_loss(m, d.x_train, y_noisy).numpy())
+        print(f"run {r} done", flush=True)
 
+    def prec(s):
+        return float(is_flip[np.argsort(-s)[:k_flag]].mean())
 
-def prec(s):
-    return float(is_flip[np.argsort(-s)[:k_flag]].mean())
+    def topset(s):
+        return set(np.argsort(-s)[:k_flag].tolist())
 
-
-def topset(s):
-    return set(np.argsort(-s)[:k_flag].tolist())
-
-
-report = {"mode": MODE, "runs": R, "scores": {}}
-for name, runs in scores.items():
-    ranks = [rankdata(s) for s in runs]
-    jac = [
-        len(topset(a) & topset(b)) / len(topset(a) | topset(b))
-        for a, b in itertools.combinations(runs, 2)
-    ]
-    agg = {}
-    for k in (1, 3, 5, 10):
-        if k > R:
-            continue
-        groups = [list(range(i, i + k)) for i in range(0, R - k + 1, k)]
-        agg[k] = {
-            "auc": round(
-                float(
-                    np.mean(
-                        [
-                            roc_auc_score(is_flip, np.mean([ranks[i] for i in gr], 0))
-                            for gr in groups
-                        ]
-                    )
+    report = {"mode": MODE, "runs": R, "scores": {}}
+    for name, runs in scores.items():
+        ranks = [rankdata(s) for s in runs]
+        jac = [
+            len(topset(a) & topset(b)) / len(topset(a) | topset(b))
+            for a, b in itertools.combinations(runs, 2)
+        ]
+        agg = {}
+        for k in (1, 3, 5, 10):
+            if k > R:
+                continue
+            groups = [list(range(i, i + k)) for i in range(0, R - k + 1, k)]
+            agg[k] = {
+                "auc": round(
+                    float(
+                        np.mean(
+                            [
+                                roc_auc_score(is_flip, np.mean([ranks[i] for i in gr], 0))
+                                for gr in groups
+                            ]
+                        )
+                    ),
+                    4,
                 ),
-                4,
-            ),
-            "prec_at_k": round(
-                float(np.mean([prec(np.mean([ranks[i] for i in gr], 0)) for gr in groups])), 4
-            ),
+                "prec_at_k": round(
+                    float(np.mean([prec(np.mean([ranks[i] for i in gr], 0)) for gr in groups])), 4
+                ),
+            }
+        report["scores"][name] = {
+            "single_run_auc": round(float(np.mean([roc_auc_score(is_flip, s) for s in runs])), 4),
+            "single_run_prec_at_k": round(float(np.mean([prec(s) for s in runs])), 4),
+            "topk_jaccard_between_runs": round(float(np.mean(jac)), 4),
+            "rank_averaged_over_k_runs": agg,
         }
-    report["scores"][name] = {
-        "single_run_auc": round(float(np.mean([roc_auc_score(is_flip, s) for s in runs])), 4),
-        "single_run_prec_at_k": round(float(np.mean([prec(s) for s in runs])), 4),
-        "topk_jaccard_between_runs": round(float(np.mean(jac)), 4),
-        "rank_averaged_over_k_runs": agg,
-    }
-    print(name, json.dumps(report["scores"][name]), flush=True)
-(data_root() / f"p3_mislabel_mlp_{MODE}.json").write_text(json.dumps(report, indent=1))
+        print(name, json.dumps(report["scores"][name]), flush=True)
+    (data_root() / f"p3_mislabel_mlp_{MODE}.json").write_text(json.dumps(report, indent=1))
+
+
+if __name__ == "__main__":
+    main()

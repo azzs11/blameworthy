@@ -39,12 +39,11 @@ from blameworthy.benchmark import _fetch, data_root
 from blameworthy.detect import suspicion_scores
 from blameworthy.tabular import fit_converged
 
-HF = "https://huggingface.co/datasets/BeIR"
 FILES = {
-    "corpus.parquet": f"{HF}/scifact/resolve/main/corpus/corpus-00000-of-00001.parquet",
-    "queries.parquet": f"{HF}/scifact/resolve/main/queries/queries-00000-of-00001.parquet",
-    "train.tsv": f"{HF}/scifact-qrels/resolve/main/train.tsv",
-    "test.tsv": f"{HF}/scifact-qrels/resolve/main/test.tsv",
+    "corpus.parquet": "scifact/resolve/main/corpus/corpus-00000-of-00001.parquet",
+    "queries.parquet": "scifact/resolve/main/queries/queries-00000-of-00001.parquet",
+    "train.tsv": "scifact-qrels/resolve/main/train.tsv",
+    "test.tsv": "scifact-qrels/resolve/main/test.tsv",
 }
 SEEDS = (201, 202, 203)
 FRAC, L2, TOP_TRAIN, TOP_TEST = 0.08, 1e-3, 20, 100
@@ -58,7 +57,7 @@ def main():
     root = data_root() / "scifact"
     for name, url in FILES.items():
         if not (root / name).exists():
-            _fetch(url, root / name)
+            _fetch(f"https://huggingface.co/datasets/BeIR/{url}", root / name)
     corpus = pd.read_parquet(root / "corpus.parquet")
     queries = pd.read_parquet(root / "queries.parquet").set_index("_id")["text"]
     qrels = {
