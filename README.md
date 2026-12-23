@@ -350,8 +350,10 @@ CPU only, 16 GB RAM, nothing to download by hand. Working files land in
 `data/`; the result JSONs every README number comes from are committed in
 `results/`, and a test fails if the two drift apart. Figures in `figures/`.
 
-As a library: `pip install git+https://github.com/azzs11/blameworthy`. Data
-then goes to `~/.cache/blameworthy`, or wherever `BLAMEWORTHY_DATA` points.
+As a library: `pip install git+https://github.com/azzs11/blameworthy`. That
+covers `flag` and `grade`; running the attribution methods also needs dattri:
+`pip install "blameworthy[methods] @ git+https://github.com/azzs11/blameworthy"`.
+Data then goes to `~/.cache/blameworthy`, or wherever `BLAMEWORTHY_DATA` points.
 CI recomputes the headline influence-function numbers and a slice of result 1
 from a cold clone on every push.
 

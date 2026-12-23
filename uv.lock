@@ -18,7 +18,6 @@ name = "blameworthy"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "dattri" },
     { name = "matplotlib" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -32,9 +31,15 @@ dependencies = [
     { name = "torchvision" },
 ]
 
+[package.optional-dependencies]
+methods = [
+    { name = "dattri" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "cleanlab" },
+    { name = "dattri" },
     { name = "hypothesis" },
     { name = "pyarrow" },
     { name = "pytest" },
@@ -43,7 +48,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dattri", specifier = "==0.3.0" },
+    { name = "dattri", marker = "extra == 'methods'", specifier = "==0.3.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "pandas", specifier = ">=3.1.2" },
@@ -53,10 +58,12 @@ requires-dist = [
     { name = "torch", specifier = ">=2.5" },
     { name = "torchvision", specifier = ">=0.29.2" },
 ]
+provides-extras = ["methods"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "cleanlab", specifier = ">=2.9.0" },
+    { name = "dattri", specifier = "==0.3.0" },
     { name = "hypothesis", specifier = ">=6.177.0" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pytest", specifier = ">=9.2.0" },
