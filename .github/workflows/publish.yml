@@ -1,0 +1,24 @@
+name: publish
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write # trusted publishing, no API token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: tag matches the package version
+        run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+      - run: uv build
+      - run: |
+          uv venv /tmp/cold --python 3.11
+          uv pip install --python /tmp/cold/bin/python dist/*.whl \
+            --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+      - run: /tmp/cold/bin/python scripts/smoke_cli.py /tmp/cold/bin/blameworthy
+      - run: uv publish --trusted-publishing always
